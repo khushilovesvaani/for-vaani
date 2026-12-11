@@ -324,7 +324,7 @@
       stroke-width: 2.6;
     }
 
-    /* GPU-Promoted Zero-Lag Wrong Password Full Alert Overlay */
+    /* GPU-Promoted Zero-Lag Wrong Password Full Alert Overlay (2.5 Seconds) */
     .wrong-img-overlay {
       position: fixed;
       inset: 0;
@@ -345,7 +345,7 @@
     }
 
     .wrong-img-overlay.flash {
-      animation: wrongPhotoFlash 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: wrongPhotoFlash 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .wrong-header {
@@ -415,8 +415,8 @@
 
     @keyframes wrongPhotoFlash {
       0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.965); }
-      18%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-      78%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      12%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      86%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.985); }
     }
   </style>
@@ -674,7 +674,7 @@
     window.addEventListener("resize", resizeCanvas);
     requestAnimationFrame(animate);
 
-    // --- Wrong Password Sequence: Show "Wrong password" -> Auto-Clear -> 0.5s Later Smooth Alert Flash ---
+    // --- Wrong Password Sequence: Show "Wrong password" -> Auto-Clear -> 0.5s Later Smooth 2.5s Alert Flash ---
     let wrongFlashDelayTimer = null;
     let wrongFlashEndTimer = null;
     let autoClearTimer = null;
@@ -711,7 +711,7 @@
 
         wrongFlashEndTimer = setTimeout(() => {
           wrongImgOverlay.classList.remove("flash");
-        }, 1560);
+        }, 2560);
       }, 500);
     }
 
