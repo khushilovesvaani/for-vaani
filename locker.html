@@ -6,7 +6,7 @@
   <title>Locked With Love 💗</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-deep: #14050d;
@@ -324,44 +324,99 @@
       stroke-width: 2.6;
     }
 
-    /* GPU-Promoted Zero-Lag Wrong Password Image Overlay */
+    /* GPU-Promoted Zero-Lag Wrong Password Full Alert Overlay */
     .wrong-img-overlay {
       position: fixed;
       inset: 0;
       z-index: 40;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
-      background: rgba(12, 2, 7, 0.5);
+      gap: 0.9rem;
+      padding: 1.25rem;
+      text-align: center;
+      background: radial-gradient(circle at 50% 50%, rgba(36, 7, 22, 0.86) 0%, rgba(12, 2, 8, 0.92) 100%);
       pointer-events: none;
       opacity: 0;
-      transform: translate3d(0, 0, 0) scale(0.97);
+      transform: translate3d(0, 0, 0) scale(0.965);
       will-change: opacity, transform;
       contain: layout style paint;
     }
 
     .wrong-img-overlay.flash {
-      animation: wrongPhotoFlash 1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+      animation: wrongPhotoFlash 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .wrong-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .wrong-title {
+      font-size: clamp(1.45rem, 6.2vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: #ff6e9c;
+      text-shadow:
+        0 0 12px rgba(255, 77, 141, 0.85),
+        0 0 28px rgba(255, 35, 110, 0.55);
+    }
+
+    .wrong-title .emj {
+      text-shadow: none;
+      display: inline-block;
+      margin-left: 0.12em;
+    }
+
+    .wrong-sub {
+      font-size: clamp(0.82rem, 3.2vw, 1.25rem);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: #fff2f7;
+      text-shadow: 0 2px 14px rgba(255, 77, 141, 0.45);
+    }
+
+    .wrong-photo-frame {
+      padding: 4px;
+      border-radius: 1.25rem;
+      background: linear-gradient(145deg, rgba(255, 185, 214, 0.85), rgba(255, 77, 141, 0.55), rgba(255, 214, 232, 0.75));
+      box-shadow:
+        0 0 28px rgba(255, 77, 141, 0.48),
+        0 18px 42px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .wrong-img {
       display: block;
-      max-width: 80vw;
-      max-height: 68dvh;
+      max-width: 76vw;
+      max-height: 52dvh;
       width: auto;
       height: auto;
       object-fit: contain;
       image-orientation: from-image;
-      border-radius: 1rem;
-      border: 1.5px solid rgba(255, 130, 165, 0.55);
+      border-radius: 1.05rem;
       transform: translateZ(0);
     }
 
+    .wrong-footer {
+      font-size: clamp(0.8rem, 3vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #ffd9e8;
+      text-shadow: 0 0 14px rgba(255, 77, 141, 0.65);
+      margin-top: 0.15rem;
+    }
+
     @keyframes wrongPhotoFlash {
-      0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.97); }
-      24%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-      74%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.965); }
+      18%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      78%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.985); }
     }
   </style>
@@ -370,9 +425,16 @@
 
   <canvas id="heartCanvas"></canvas>
 
-  <!-- Wrong Password Image Warning Overlay -->
+  <!-- Wrong Password Full Alert + Angry Photo Overlay -->
   <div class="wrong-img-overlay" id="wrongImgOverlay" aria-hidden="true">
-    <img src="lockr.jpg" id="wrongImg" alt="Wrong Password" class="wrong-img" loading="eager" decoding="async" />
+    <div class="wrong-header">
+      <div class="wrong-title">WRONG PASSWORD!<span class="emj">🚨</span></div>
+      <div class="wrong-sub">LOOK WHO’S ANGRY AT YOU... 😤</div>
+    </div>
+    <div class="wrong-photo-frame">
+      <img src="lockr.jpg" id="wrongImg" alt="Wrong Password" class="wrong-img" loading="eager" decoding="async" />
+    </div>
+    <div class="wrong-footer">TRY AGAIN 💗</div>
   </div>
 
   <main class="glass-card" id="glassCard">
@@ -612,7 +674,7 @@
     window.addEventListener("resize", resizeCanvas);
     requestAnimationFrame(animate);
 
-    // --- Wrong Password Sequence: Show "Wrong password" -> Auto-Clear -> 0.5s Later Smooth 1s Flash ---
+    // --- Wrong Password Sequence: Show "Wrong password" -> Auto-Clear -> 0.5s Later Smooth Alert Flash ---
     let wrongFlashDelayTimer = null;
     let wrongFlashEndTimer = null;
     let autoClearTimer = null;
@@ -649,7 +711,7 @@
 
         wrongFlashEndTimer = setTimeout(() => {
           wrongImgOverlay.classList.remove("flash");
-        }, 1060);
+        }, 1560);
       }, 500);
     }
 
