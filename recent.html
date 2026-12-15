@@ -1,0 +1,4321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The Girl Today 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0e0208;
+      --bg-void: #050107;
+      --rose-main: #ff4d8d;
+      --rose-soft: #ff9ec2;
+      --rose-gold: #ffdce9;
+      --text-main: #fff6fa;
+      --text-muted: rgba(255, 224, 236, 0.72);
+    }
+
+    /* Consistent Responsive Scaling across Phone, Localhost Preview & Laptop */
+    html {
+      font-size: clamp(12px, 3.6vw, 38px);
+    }
+
+    @media (orientation: landscape) {
+      html {
+        font-size: clamp(11px, 1.82vh, 16px);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Shared Single-Page Chapter Containers (Only Active Chapter Is Mounted) */
+    .chapter-view {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .chapter-view.is-mounted {
+      display: flex;
+    }
+
+    /* Exact Original Chapter Backgrounds & Safe Padding */
+    #view-recent {
+      padding: max(1.05rem, env(safe-area-inset-top)) 1rem max(1.1rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 82% 14%, rgba(255, 77, 141, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 16% 86%, rgba(178, 18, 86, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 44%, #230614 0%, #0d0207 100%);
+    }
+
+    #view-constellation {
+      padding: max(1rem, env(safe-area-inset-top)) 1rem max(1.1rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(168, 18, 82, 0.22) 0%, transparent 56%),
+        radial-gradient(circle at 18% 16%, rgba(255, 77, 141, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 82% 84%, rgba(140, 14, 78, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 50% 50%, #14030d 0%, #050107 100%);
+    }
+
+    #view-game {
+      padding: max(0.85rem, env(safe-area-inset-top)) 0.85rem max(0.95rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 77, 141, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 84% 88%, rgba(180, 20, 86, 0.26) 0%, transparent 48%),
+        radial-gradient(circle at 50% 48%, #240715 0%, #0d0207 100%);
+    }
+
+    /* Global 60fps Heart Stacking & Reverse-Stacking Curtain Canvas */
+    #transitionCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 95;
+      pointer-events: none;
+      display: none;
+    }
+
+    #transitionCanvas.active {
+      display: block;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       CHAPTER A STYLES: THE GIRL TODAY (recent.html)
+       ===================================================================== */
+    /* ONE Single 60fps Canvas: Stardust + Coverflow + Continuous Zoom + Remark Sparkles */
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #stageCanvas.zoom-on-top {
+      z-index: 45;
+      pointer-events: auto;
+    }
+
+    /* Smooth Entry & Exit Veil */
+    .page-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: radial-gradient(circle at 50% 50%, #240715 0%, #0d0207 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 0.48s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .page-veil.blocking {
+      pointer-events: auto;
+    }
+
+    .page-veil.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .veil-text {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      color: #fff4f8;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.52);
+    }
+
+    /* Clean Header */
+    .chapter-header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      width: 100%;
+      max-width: 26rem;
+      padding-top: 0.3rem;
+    }
+
+    .chapter-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      line-height: 1.18;
+      margin-bottom: 0.32rem;
+      background: linear-gradient(135deg, #ffffff 15%, #ffd9e7 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0.2rem 1.2rem rgba(255, 77, 141, 0.28);
+    }
+
+    .chapter-title .emj {
+      -webkit-text-fill-color: initial;
+      background: none;
+      font-size: 0.85em;
+      margin-left: 0.12em;
+      display: inline-block;
+      filter: drop-shadow(0 0 0.6rem rgba(255, 77, 141, 0.5));
+    }
+
+    .chapter-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.015em;
+      transition: color 0.25s ease;
+    }
+
+    .chapter-sub.final-hint {
+      color: #ffd9e7;
+      text-shadow: 0 0 0.75rem rgba(255, 77, 141, 0.55);
+    }
+
+    /* Lightweight Interactive Touch Stage (Zero Heavy DOM Cards Inside!) */
+    .touch-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .touch-stage:active {
+      cursor: grabbing;
+    }
+
+    /* Discreet Zoom Pill Tucked Neatly at Bottom-Right of the Active Photo Slot */
+    .zoom-pill {
+      position: fixed;
+      z-index: 14;
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      background: rgba(18, 3, 11, 0.78);
+      border: 1px solid rgba(255, 208, 228, 0.44);
+      color: #fff2f7;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      outline: none;
+      touch-action: manipulation;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-100%, -100%, 0);
+      transition: opacity 0.2s ease, background 0.18s ease;
+    }
+
+    .zoom-pill::before {
+      content: "";
+      position: absolute;
+      inset: -1rem;
+      border-radius: 999px;
+    }
+
+    .zoom-pill.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .zoom-pill:active {
+      background: rgba(255, 77, 141, 0.62);
+    }
+
+    /* =====================================================================
+       COUTURE VELVET REMARK PANEL + ZERO-LAG PREMIUM HIGHLIGHT
+       ===================================================================== */
+    .caption-panel {
+      position: relative;
+      z-index: 12;
+      width: min(23.6rem, 92vw);
+      background: linear-gradient(155deg, rgba(255, 224, 236, 0.095), rgba(24, 5, 15, 0.84));
+      border: 1px solid rgba(255, 198, 220, 0.22);
+      border-radius: 1.25rem;
+      padding: 0.92rem 1.12rem 0.94rem;
+      text-align: center;
+      box-shadow: 0 0.85rem 2rem rgba(0, 0, 0, 0.46);
+      margin-bottom: 0.68rem;
+      overflow: hidden;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .caption-panel.dim-waiting .cap-content {
+      opacity: 0.52;
+    }
+
+    .caption-panel.spotlight-pop {
+      animation: capCardLift 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes capCardLift {
+      0%   { transform: translate3d(0, 0.12rem, 0) scale(0.99); }
+      40%  { transform: translate3d(0, -0.18rem, 0) scale(1.028); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Layer 1: Luminous Rose-Gold Border Halo (Opacity-Only GPU Fade) */
+    .cap-glow-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.25rem;
+      border: 1.5px solid rgba(255, 204, 228, 0.82);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 120, 178, 0.26) 0%, transparent 66%),
+        radial-gradient(ellipse at 50% 100%, rgba(255, 77, 141, 0.15) 0%, transparent 65%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .caption-panel.is-highlighted .cap-glow-rim {
+      opacity: 1;
+    }
+
+    /* Layer 2: Top Couture Shimmer Hairline (Pure scaleX Bloom) */
+    .cap-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #ff7eb5 22%, #ffffff 50%, #ff7eb5 78%, transparent);
+      transform: scaleX(0);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+    }
+
+    .caption-panel.is-highlighted .cap-accent-bar {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* Layer 3: Sweeping Crystal Pearl Sheen (Pure translate3d) */
+    .cap-sheen {
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 52%;
+      height: 140%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 206, 228, 0.2) 38%,
+        rgba(255, 255, 255, 0.36) 50%,
+        rgba(255, 120, 178, 0.18) 64%,
+        transparent 100%
+      );
+      transform: translate3d(-160%, 0, 0) skewX(-18deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .caption-panel.sheen-run .cap-sheen {
+      animation: capSheenSweep 1.05s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+    }
+
+    @keyframes capSheenSweep {
+      0%   { opacity: 0; transform: translate3d(-150%, 0, 0) skewX(-18deg); }
+      18%  { opacity: 1; }
+      82%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate3d(260%, 0, 0) skewX(-18deg); }
+    }
+
+    .cap-content {
+      position: relative;
+      z-index: 2;
+      transition: opacity 0.38s ease;
+    }
+
+    .cap-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: #ffdbe8;
+      margin-bottom: 0.34rem;
+      text-shadow: 0 0 0.85rem rgba(255, 77, 141, 0.42);
+      transition: color 0.36s ease;
+    }
+
+    .caption-panel.is-highlighted .cap-title {
+      color: #ffffff;
+      text-shadow: 0 0 1.2rem rgba(255, 110, 174, 0.88);
+    }
+
+    .cap-body {
+      font-size: 0.8rem;
+      line-height: 1.54;
+      color: rgba(255, 240, 246, 0.84);
+      font-weight: 400;
+      transition: color 0.36s ease;
+    }
+
+    .caption-panel.is-highlighted .cap-body {
+      color: #fff9fc;
+    }
+
+    /* Bottom Controls */
+    .controls-area {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      max-width: 22rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1rem;
+      padding-bottom: 0.1rem;
+    }
+
+    .nav-circle {
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 50%;
+      background: rgba(255, 220, 234, 0.09);
+      border: 1px solid rgba(255, 198, 220, 0.28);
+      color: #ffd9e7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-circle:disabled {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .nav-circle:active {
+      transform: scale(0.92);
+      background: rgba(255, 77, 141, 0.3);
+    }
+
+    @media (hover: hover) {
+      .nav-circle:hover {
+        background: rgba(255, 77, 141, 0.22);
+      }
+    }
+
+    .nav-circle svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 99px;
+      background: rgba(255, 206, 224, 0.26);
+      cursor: pointer;
+      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
+    }
+
+    .dot.seen {
+      background: rgba(255, 140, 184, 0.58);
+    }
+
+    .dot.active {
+      width: 1.5rem;
+      background: linear-gradient(90deg, #ff6da5, #ffe2ed);
+      box-shadow: 0 0 0.6rem rgba(255, 77, 141, 0.62);
+    }
+
+    /* Ultra-Clean Zoom Overlay Text (Pointer-None, Synced to Canvas Zoom Progress) */
+    .zoom-caption-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(1.6rem, calc(env(safe-area-inset-bottom) + 1rem));
+      z-index: 50;
+      text-align: center;
+      padding: 0 1.4rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .zoom-caption-bar.show {
+      opacity: 1;
+    }
+
+    .zoom-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.12rem;
+      color: #ffe4ef;
+      text-shadow: 0 0 1rem rgba(255, 77, 141, 0.55);
+      margin-bottom: 0.32rem;
+    }
+
+    .zoom-hint {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 214, 229, 0.62);
+      transition: opacity 0.2s ease;
+    }
+
+    .zoom-hint.hidden {
+      opacity: 0;
+    }
+  
+
+    /* =====================================================================
+       CHAPTER B STYLES: OUR CONSTELLATION (constellation.html)
+       ===================================================================== */
+    /* 60fps Starfield + Shooting Stars + Sequential Heart Beam + Locker Heart Curtain */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #skyCanvas.on-top {
+      z-index: 95;
+    }
+
+    /* Smooth Entry Veil */
+    .entry-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at 50% 50%, #1d0512 0%, #050107 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
+
+    .entry-veil.hidden {
+      opacity: 0;
+    }
+
+    .entry-text {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      color: #fff4f8;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.55);
+    }
+
+    /* Clean Header */
+    .sky-header {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      width: 100%;
+      max-width: 26rem;
+      padding-top: 0.25rem;
+      transition: opacity 0.4s ease;
+    }
+
+    .sky-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      line-height: 1.18;
+      margin-bottom: 0.3rem;
+      background: linear-gradient(135deg, #ffffff 15%, #ffdbe8 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0.2rem 1.2rem rgba(255, 77, 141, 0.3);
+    }
+
+    .sky-title .emj {
+      -webkit-text-fill-color: initial;
+      background: none;
+      font-size: 0.84em;
+      margin-left: 0.14em;
+      display: inline-block;
+      filter: drop-shadow(0 0 0.6rem rgba(255, 77, 141, 0.55));
+    }
+
+    .sky-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.015em;
+      transition: color 0.3s ease;
+    }
+
+    .sky-sub.glow-sub {
+      color: #ffe2ee;
+      text-shadow: 0 0 0.9rem rgba(255, 77, 141, 0.7);
+    }
+
+    /* Interactive 11-Star Heart Constellation Stage */
+    .sky-stage {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      margin: 0.25rem 0;
+    }
+
+    /* Individual Interactive Star Node (Large Invisible Hitbox for Effortless Taps) */
+    .star-node {
+      position: absolute;
+      width: 3.1rem;
+      height: 3.1rem;
+      transform: translate3d(-50%, -50%, 0);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      z-index: 5;
+    }
+
+    .star-node::before {
+      content: "";
+      position: absolute;
+      inset: -0.45rem;
+      border-radius: 50%;
+    }
+
+    .star-node.locked {
+      pointer-events: none;
+    }
+
+    .star-pulse {
+      position: absolute;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 145, 192, 0.78);
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    .star-node.is-next .star-pulse {
+      animation: starBeacon 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes starBeacon {
+      0%   { opacity: 0.9; transform: scale(0.65); }
+      75%  { opacity: 0; transform: scale(2.15); }
+      100% { opacity: 0; transform: scale(2.15); }
+    }
+
+    .star-core {
+      position: relative;
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 25%, #ffb6d5 75%, #ff4d8d 100%);
+      box-shadow:
+        0 0 0.55rem rgba(255, 224, 238, 0.95),
+        0 0 1.25rem rgba(255, 77, 141, 0.65);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .star-core::before,
+    .star-core::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 240, 247, 0.95), transparent);
+      transform: translate(-50%, -50%);
+      border-radius: 99px;
+      pointer-events: none;
+    }
+
+    .star-core::before {
+      width: 1.75rem;
+      height: 1.5px;
+    }
+
+    .star-core::after {
+      width: 1.5px;
+      height: 1.75rem;
+      background: linear-gradient(180deg, transparent, rgba(255, 240, 247, 0.95), transparent);
+    }
+
+    .star-node.is-center .star-core {
+      width: 0.92rem;
+      height: 0.92rem;
+      background: radial-gradient(circle, #ffffff 20%, #ff82b8 70%, #ff2e7a 100%);
+      box-shadow:
+        0 0 0.75rem rgba(255, 230, 242, 1),
+        0 0 1.8rem rgba(255, 62, 138, 0.9);
+    }
+
+    .star-node.is-visited .star-core {
+      background: radial-gradient(circle, #ffffff 30%, #ffd6e6 72%, #ff5c98 100%);
+      box-shadow:
+        0 0 0.65rem rgba(255, 240, 248, 1),
+        0 0 1.55rem rgba(255, 77, 141, 0.85);
+      transform: scale(1.1);
+    }
+
+    .star-node.is-next .star-core {
+      transform: scale(1.24);
+      box-shadow:
+        0 0 0.8rem #ffffff,
+        0 0 1.9rem rgba(255, 77, 141, 0.95);
+    }
+
+    /* Super-bright ignited state when the connecting beam hits this star */
+    .star-node.is-ignited .star-core {
+      background: radial-gradient(circle, #ffffff 45%, #ff9ec8 78%, #ff2a7a 100%);
+      transform: scale(1.42);
+      box-shadow:
+        0 0 0.95rem #ffffff,
+        0 0 2.2rem rgba(255, 77, 141, 1),
+        0 0 3.4rem rgba(255, 45, 125, 0.85);
+    }
+
+    .star-node:active .star-core {
+      transform: scale(0.92);
+    }
+
+    .star-num {
+      position: absolute;
+      top: calc(50% + 0.82rem);
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(255, 218, 234, 0.72);
+      text-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: color 0.25s ease, opacity 0.35s ease;
+    }
+
+    .star-node.is-visited .star-num,
+    .star-node.is-next .star-num,
+    .star-node.is-ignited .star-num {
+      color: #ffe8f1;
+    }
+
+    .star-node.hide-num .star-num {
+      opacity: 0;
+    }
+
+    /* Bottom Status & Manual Connect Button (Shown if user peeks back at stars) */
+    .sky-footer {
+      position: relative;
+      z-index: 7;
+      width: 100%;
+      max-width: 23rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      padding-bottom: 0.1rem;
+      transition: opacity 0.4s ease;
+    }
+
+    .sky-footer.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .star-progress-pill {
+      padding: 0.4rem 1.05rem;
+      border-radius: 999px;
+      background: rgba(255, 224, 238, 0.08);
+      border: 1px solid rgba(255, 198, 222, 0.24);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #ffdce9;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .finale-btn {
+      display: none;
+      width: 100%;
+      max-width: 18.5rem;
+      height: 2.85rem;
+      border-radius: 999px;
+      border: 1px solid #ffe0ec;
+      background: linear-gradient(135deg, #ff4d8d, #d81b60);
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      box-shadow: 0 0.45rem 1.6rem rgba(255, 77, 141, 0.55);
+      animation: softFloatPulse 2.2s ease-in-out infinite;
+    }
+
+    .finale-btn.unlocked {
+      display: flex;
+    }
+
+    .finale-btn:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes softFloatPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0.45rem 1.5rem rgba(255, 77, 141, 0.5); }
+      50% { transform: scale(1.03); box-shadow: 0 0.55rem 2.1rem rgba(255, 77, 141, 0.8); }
+    }
+
+    /* =====================================================================
+       MEMORY STAR MODAL (ADAPTIVE PHOTO + TYPEWRITER NOTE)
+       ===================================================================== */
+    .memory-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 1, 8, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(0.9rem, env(safe-area-inset-top)) 0.9rem max(0.9rem, env(safe-area-inset-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      will-change: opacity;
+    }
+
+    .memory-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .memory-card {
+      position: relative;
+      width: min(23rem, 92vw);
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(160deg, rgba(46, 11, 29, 0.94), rgba(16, 3, 10, 0.96));
+      border: 1px solid rgba(255, 204, 224, 0.32);
+      border-radius: 1.5rem;
+      padding: 0.95rem 0.95rem 0.9rem;
+      box-shadow:
+        0 1.6rem 4rem rgba(0, 0, 0, 0.82),
+        0 0 2.4rem rgba(255, 77, 141, 0.22),
+        inset 0 1px 0 rgba(255, 236, 245, 0.26);
+      transform: translate3d(0, 0.9rem, 0) scale(0.95);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .memory-modal.open .memory-card {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .modal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+    }
+
+    .star-pill {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--rose-gold);
+      background: rgba(255, 77, 141, 0.16);
+      border: 1px solid rgba(255, 198, 220, 0.3);
+      padding: 0.26rem 0.68rem;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      position: relative;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: rgba(255, 224, 236, 0.1);
+      border: 1px solid rgba(255, 198, 220, 0.26);
+      color: #ffe6f0;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-btn::before {
+      content: "";
+      position: absolute;
+      inset: -0.65rem;
+    }
+
+    .close-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 77, 141, 0.35);
+    }
+
+    .modal-photo-frame {
+      position: relative;
+      width: 100%;
+      height: min(17.5rem, 42dvh);
+      border-radius: 1rem;
+      background: radial-gradient(circle at 50% 45%, #240716 0%, #0b0206 100%);
+      border: 1px solid rgba(255, 198, 220, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .modal-photo-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      image-orientation: from-image;
+      transform: translateZ(0);
+    }
+
+    .modal-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      color: rgba(255, 214, 229, 0.78);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .modal-fallback span {
+      font-size: 1.9rem;
+    }
+
+    .modal-photo-frame.missing img {
+      display: none;
+    }
+
+    .modal-photo-frame.missing .modal-fallback {
+      display: flex;
+    }
+
+    .modal-note-box {
+      flex: 1;
+      min-height: 6.2rem;
+      overflow-y: auto;
+      padding: 0.2rem 0.25rem 0.4rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: #ffdce9;
+      margin-bottom: 0.42rem;
+      text-shadow: 0 0 0.8rem rgba(255, 77, 141, 0.45);
+    }
+
+    .typewriter-text {
+      font-size: 0.84rem;
+      line-height: 1.58;
+      color: rgba(255, 242, 247, 0.94);
+      font-weight: 400;
+      white-space: pre-wrap;
+    }
+
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.95em;
+      background: #ff7ab0;
+      margin-left: 2px;
+      vertical-align: -0.12em;
+      box-shadow: 0 0 8px #ff4d8d;
+      animation: blinkCursor 0.72s steps(1) infinite;
+    }
+
+    .type-cursor.done {
+      display: none;
+    }
+
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .modal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 200, 222, 0.14);
+    }
+
+    .modal-nav-btn {
+      flex: 1;
+      height: 2.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 198, 220, 0.26);
+      background: rgba(255, 224, 236, 0.08);
+      color: #ffe2ee;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, opacity 0.2s ease;
+    }
+
+    .modal-nav-btn.primary {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.72), rgba(201, 24, 92, 0.8));
+      border-color: rgba(255, 214, 230, 0.55);
+      color: #ffffff;
+    }
+
+    .modal-nav-btn:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .modal-nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* =====================================================================
+       FINAL MESSAGE OVERLAY (SHOWN BEFORE THE HEART CONNECTS & LIGHTS UP)
+       ===================================================================== */
+    .finale-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: radial-gradient(circle at 50% 45%, rgba(44, 8, 26, 0.88) 0%, rgba(6, 1, 8, 0.95) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.48s ease;
+      will-change: opacity;
+    }
+
+    .finale-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .finale-card {
+      width: min(22.5rem, 90vw);
+      background: linear-gradient(155deg, rgba(255, 224, 238, 0.12), rgba(22, 4, 14, 0.94));
+      border: 1px solid rgba(255, 206, 226, 0.38);
+      border-radius: 1.75rem;
+      padding: 2rem 1.5rem 1.6rem;
+      text-align: center;
+      box-shadow:
+        0 1.6rem 4rem rgba(0, 0, 0, 0.8),
+        0 0 3rem rgba(255, 77, 141, 0.3);
+      transform: translate3d(0, 1rem, 0) scale(0.94);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-modal.open .finale-card {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .finale-heart {
+      font-size: 2.9rem;
+      margin-bottom: 0.65rem;
+      filter: drop-shadow(0 0 1.2rem rgba(255, 77, 141, 0.72));
+      animation: softFloatPulse 2.4s ease-in-out infinite;
+    }
+
+    .finale-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+      background: linear-gradient(135deg, #ffffff 15%, #ffdbe8 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .finale-msg {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: rgba(255, 240, 246, 0.92);
+      margin-bottom: 1.35rem;
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .finale-act-btn {
+      width: 100%;
+      max-width: 17rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid #ffe0ec;
+      background: linear-gradient(135deg, #ff4d8d, #d81b60);
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0.45rem 1.5rem rgba(255, 77, 141, 0.52);
+      transition: transform 0.16s ease;
+    }
+
+    .finale-act-btn:active {
+      transform: scale(0.96);
+    }
+
+    .finale-sub-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 214, 230, 0.7);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.9rem;
+      cursor: pointer;
+    }
+
+    @media (orientation: landscape) {
+      .memory-card {
+        width: min(32rem, 88vw);
+      }
+      .modal-photo-frame {
+        height: min(19rem, 48dvh);
+      }
+    }
+  
+
+    /* =====================================================================
+       CHAPTER C STYLES: VELVET MATCH (game.html)
+       ===================================================================== */
+    /* 60fps Reverse Heart Curtain + Ambient Stardust + Match Sparkles Canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #fxCanvas.curtain-mode {
+      z-index: 80;
+    }
+
+    #fxCanvas.celebrate-mode {
+      z-index: 55;
+    }
+
+    /* Header & Live Compact HUD */
+    .game-header {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      width: 100%;
+      max-width: 28rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .game-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.72rem;
+      font-weight: 600;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 15%, #ffdce9 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0.2rem 1.2rem rgba(255, 77, 141, 0.28);
+    }
+
+    .game-title .emj {
+      -webkit-text-fill-color: initial;
+      background: none;
+      font-size: 0.84em;
+      margin-left: 0.14em;
+      display: inline-block;
+      filter: drop-shadow(0 0 0.55rem rgba(255, 77, 141, 0.5));
+    }
+
+    .hud-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 224, 238, 0.08);
+      border: 1px solid rgba(255, 198, 222, 0.24);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #ffe2ee;
+    }
+
+    .hud-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 160, 200, 0.55);
+    }
+
+    .hud-val {
+      color: #ff9ec4;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       ADAPTIVE PHOTO MEMORY GRID (3x4 PORTRAIT / 4x3 LANDSCAPE)
+       ===================================================================== */
+    .board-stage {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 0;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 0.55rem;
+      width: min(94vw, 23.5rem);
+      height: min(72dvh, 33.5rem);
+      perspective: 75rem;
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      .memory-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        gap: 0.72rem;
+        width: min(86vw, 44rem);
+        height: min(71dvh, 31.5rem);
+      }
+    }
+
+    /* Individual 3D Flip Tile */
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      touch-action: manipulation;
+      perspective: 50rem;
+    }
+
+    .tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .tile.flipped .tile-inner,
+    .tile.matched .tile-inner {
+      transform: rotateY(180deg);
+    }
+
+    .tile.wrong .tile-inner {
+      animation: wrongTileShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes wrongTileShake {
+      0%, 100% { transform: rotateY(180deg) translate3d(0, 0, 0); }
+      22% { transform: rotateY(180deg) translate3d(-5px, 0, 0); }
+      48% { transform: rotateY(180deg) translate3d(5px, 0, 0); }
+      74% { transform: rotateY(180deg) translate3d(-3px, 0, 0); }
+    }
+
+    .tile.just-matched .tile-inner {
+      animation: matchedPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes matchedPop {
+      0%   { transform: rotateY(180deg) scale(1); }
+      45%  { transform: rotateY(180deg) scale(1.06); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    /* Shared Face Geometry */
+    .tile-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 0.9rem;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* CARD BACK: Luxury Deep Velvet Rose-Gold Foil Design */
+    .tile-back {
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255, 110, 170, 0.22) 0%, transparent 58%),
+        linear-gradient(155deg, #320b1f 0%, #190410 100%);
+      border: 1px solid rgba(255, 202, 224, 0.32);
+      box-shadow:
+        0 0.65rem 1.6rem rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 236, 245, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tile-back::before {
+      content: "";
+      position: absolute;
+      inset: 0.32rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(255, 206, 228, 0.14);
+      pointer-events: none;
+    }
+
+    .back-crest {
+      font-size: 1.35rem;
+      color: rgba(255, 208, 228, 0.85);
+      text-shadow: 0 0 0.8rem rgba(255, 77, 141, 0.65);
+      transition: transform 0.2s ease;
+    }
+
+    .tile:active .tile-back {
+      border-color: rgba(255, 170, 208, 0.72);
+    }
+
+    .tile:active .back-crest {
+      transform: scale(0.88);
+    }
+
+    @media (hover: hover) {
+      .tile:not(.flipped):not(.matched):hover .tile-back {
+        border-color: rgba(255, 198, 224, 0.62);
+        box-shadow:
+          0 0.75rem 1.8rem rgba(0, 0, 0, 0.58),
+          0 0 1.2rem rgba(255, 77, 141, 0.26);
+      }
+    }
+
+    /* CARD FRONT: High-Clarity Photo Frame */
+    .tile-front {
+      transform: rotateY(180deg);
+      padding: 3px;
+      background: linear-gradient(145deg, rgba(255, 214, 232, 0.7), rgba(255, 77, 141, 0.45));
+      box-shadow:
+        0 0.75rem 1.8rem rgba(0, 0, 0, 0.58),
+        0 0 1.2rem rgba(255, 77, 141, 0.22);
+      transition: box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .tile.matched .tile-front {
+      background: linear-gradient(145deg, #ffe2ee, #ff5c98, #ffd6e6);
+      box-shadow:
+        0 0.7rem 1.8rem rgba(0, 0, 0, 0.55),
+        0 0 1.45rem rgba(255, 77, 141, 0.52);
+    }
+
+    .photo-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.72rem;
+      overflow: hidden;
+      background: #14030c;
+    }
+
+    .photo-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      image-orientation: from-image;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    .match-badge {
+      position: absolute;
+      bottom: 0.28rem;
+      right: 0.28rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: rgba(18, 3, 11, 0.74);
+      border: 1px solid rgba(255, 206, 226, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .tile.matched .match-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      color: #ffdce9;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 0.35rem;
+    }
+
+    .photo-fallback span {
+      font-size: 1.35rem;
+    }
+
+    .photo-wrap.missing img {
+      display: none;
+    }
+
+    .photo-wrap.missing .photo-fallback {
+      display: flex;
+    }
+
+    /* Subtle Footer Hint */
+    .game-footer {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      min-height: 1.2rem;
+    }
+
+    /* =====================================================================
+       ZERO-LAG MATCHED PAIR SPOTLIGHT FRAME (🎀 + ROSE-GOLD VELVET BORDER)
+       Lifts from Last-Clicked Card -> Holds 1s -> Glides Smoothly Back
+       ===================================================================== */
+    .match-spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 62;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 50% 50%, rgba(44, 8, 26, 0.76) 0%, rgba(8, 1, 5, 0.86) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+      contain: layout style paint;
+    }
+
+    .match-spotlight.active {
+      opacity: 1;
+    }
+
+    .spotlight-card {
+      position: relative;
+      padding: 0.55rem 0.55rem 0.75rem;
+      border-radius: 1.45rem;
+      background: linear-gradient(150deg, #ffe7f1 0%, #f8a7c9 35%, #ff5896 68%, #ffdbe9 100%);
+      box-shadow:
+        0 1.4rem 3.4rem rgba(0, 0, 0, 0.76),
+        0 0 2.2rem rgba(255, 77, 141, 0.52);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate3d(0, 0, 0) scale(0.32);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .spotlight-bow {
+      position: absolute;
+      top: -1.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.55rem;
+      height: 2.55rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #440e29 0%, #190410 100%);
+      border: 1.5px solid #ffe0ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.55), 0 0 1rem rgba(255, 77, 141, 0.65);
+      z-index: 3;
+    }
+
+    .spotlight-inner {
+      border-radius: 1.05rem;
+      padding: 0.38rem;
+      background: linear-gradient(160deg, #2b091a 0%, #12030b 100%);
+      border: 1px solid rgba(255, 224, 236, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .spotlight-img {
+      display: block;
+      max-width: min(76vw, 21rem);
+      max-height: 54dvh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      image-orientation: from-image;
+      border-radius: 0.78rem;
+      transform: translateZ(0);
+    }
+
+    .spotlight-tag {
+      margin-top: 0.58rem;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: #360b1f;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* =====================================================================
+       FINAL CLOSING NOTE MODAL (END OF GAME -> MOVE TO last.html)
+       ===================================================================== */
+    .final-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: radial-gradient(circle at 50% 45%, rgba(42, 8, 25, 0.9) 0%, rgba(7, 1, 6, 0.96) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+      will-change: opacity;
+    }
+
+    .final-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .final-card {
+      width: min(23rem, 92vw);
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(255, 226, 238, 0.12), rgba(20, 4, 13, 0.95));
+      border: 1px solid rgba(255, 206, 226, 0.38);
+      border-radius: 1.7rem;
+      padding: 1.85rem 1.45rem 1.5rem;
+      text-align: center;
+      box-shadow:
+        0 1.6rem 4rem rgba(0, 0, 0, 0.82),
+        0 0 3rem rgba(255, 77, 141, 0.28),
+        inset 0 1px 0 rgba(255, 240, 246, 0.28);
+      transform: translate3d(0, 1.1rem, 0) scale(0.94);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .final-overlay.open .final-card {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .final-badge {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+
+    .final-heart {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 1rem rgba(255, 77, 141, 0.72));
+    }
+
+    .final-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 15%, #ffdce9 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .final-divider {
+      width: 3.4rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 198, 222, 0.75), transparent);
+      margin: 0 auto 0.9rem;
+    }
+
+    .final-note {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.68;
+      color: rgba(255, 244, 248, 0.95);
+      margin-bottom: 0.95rem;
+      white-space: pre-line;
+    }
+
+    .final-sign {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #ffb2d1;
+      margin-bottom: 1.35rem;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Premium Full-Width "Move to Last part of the website" CTA */
+    .next-site-btn {
+      width: 100%;
+      min-height: 2.95rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid #ffe2ee;
+      background: linear-gradient(135deg, #ff4d8d 0%, #d81b60 100%);
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      box-shadow:
+        0 0.5rem 1.6rem rgba(255, 77, 141, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.25s ease;
+    }
+
+    .next-site-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .next-site-btn:hover {
+        box-shadow:
+          0 0.65rem 2.1rem rgba(255, 77, 141, 0.72),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+    }
+
+    .play-again-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 214, 230, 0.74);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.9rem;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+
+    .play-again-btn:active {
+      transform: scale(0.95);
+      color: #ffffff;
+    }
+
+    /* Smooth Exit Veil into last.html */
+    .exit-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at 50% 50%, #240715 0%, #0a0106 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
+
+    .exit-veil.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .exit-text {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.48rem;
+      color: #fff4f8;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.55);
+    }
+  
+  </style>
+  <link rel="stylesheet" href="sharp.css">
+  <link rel="prefetch" href="last.html" as="document">
+</head>
+<body>
+
+  <!-- ONE Continuous Audio Track Across Recent -> Constellation -> Velvet Match -->
+  <audio id="uifyAudio" src="until.mp3" preload="auto" loop></audio>
+
+  <!-- Global Symmetrical Heart Stacking & Reverse-Stacking Transition Curtain -->
+  <canvas id="transitionCanvas"></canvas>
+
+  <!-- =====================================================================
+       CHAPTER 1: THE GIRL TODAY (recent.html)
+       ===================================================================== -->
+  <div class="chapter-view" id="view-recent">
+    <canvas id="stageCanvas"></canvas>
+
+    <!-- Smooth Entry Veil (Shown only on initial arrival from neo.html) -->
+    <div class="page-veil" id="pageVeil">
+      <div class="veil-text" id="veilText">Now look at you today... 💗</div>
+    </div>
+
+    <!-- Clean Header -->
+    <header class="chapter-header">
+      <h1 class="chapter-title">The Girl Today<span class="emj">💗</span></h1>
+      <p class="chapter-sub" id="chapterSub">Swipe the gallery · Tap center photo to expand</p>
+    </header>
+
+    <!-- Empty Lightweight Touch Stage (Canvas Draws All Photos & Zoom Directly Here) -->
+    <main class="touch-stage" id="touchStage"></main>
+    <button type="button" class="zoom-pill" id="zoomPill" aria-label="Zoom photo">Tap to zoom</button>
+
+    <!-- Couture Velvet Remark Panel -->
+    <section class="caption-panel dim-waiting" id="captionPanel" aria-live="polite">
+      <div class="cap-glow-rim" aria-hidden="true"></div>
+      <div class="cap-accent-bar" aria-hidden="true"></div>
+      <div class="cap-sheen" aria-hidden="true"></div>
+      <div class="cap-content">
+        <div class="cap-title" id="capTitle"></div>
+        <p class="cap-body" id="capBody"></p>
+      </div>
+    </section>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-area">
+      <button type="button" class="nav-circle" id="prevBtn" aria-label="Previous look">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="dots" id="dots"></div>
+
+      <button type="button" class="nav-circle" id="nextBtn" aria-label="Next look">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </footer>
+
+    <!-- Zoom Caption Overlay -->
+    <div class="zoom-caption-bar" id="zoomCaptionBar" aria-hidden="true">
+      <div class="zoom-title" id="zoomTitle"></div>
+      <div class="zoom-hint" id="zoomHint">Tap anywhere to close</div>
+    </div>
+</div>
+
+  <!-- =====================================================================
+       CHAPTER 2: OUR CONSTELLATION (constellation.html)
+       ===================================================================== -->
+  <div class="chapter-view" id="view-constellation">
+    <canvas id="skyCanvas"></canvas>
+
+    <!-- Clean Header -->
+    <header class="sky-header" id="skyHeader">
+      <h1 class="sky-title">Our Constellation<span class="emj">💗</span></h1>
+      <p class="sky-sub" id="skySub">Tap each glowing star to open our memories ✨</p>
+    </header>
+
+    <!-- Interactive 11-Star Heart Constellation Stage -->
+    <main class="sky-stage" id="skyStage"></main>
+
+    <!-- Bottom Counter & Connect Heart Button -->
+    <footer class="sky-footer" id="skyFooter">
+      <div class="star-progress-pill" id="progressPill">
+        <span>✦</span>
+        <span id="progressText">0 / 11 Stars Lit</span>
+      </div>
+      <button type="button" class="finale-btn" id="finaleBtn">
+        <span>Connect Our Heart 💗</span>
+      </button>
+    </footer>
+
+    <!-- Frosted Glass Star Memory Modal -->
+    <div class="memory-modal" id="memoryModal" aria-hidden="true">
+      <article class="memory-card" id="memoryCard">
+        <div class="modal-topbar">
+          <div class="star-pill" id="modalStarLabel">STAR 01 / 11</div>
+          <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close memory">✕</button>
+        </div>
+
+        <div class="modal-photo-frame" id="modalPhotoFrame">
+          <img id="modalImg" alt="" decoding="async" />
+          <div class="modal-fallback" id="modalFallback">
+            <span>✨</span>
+            <div id="modalFallbackText">Add photo to your repo folder</div>
+          </div>
+        </div>
+
+        <div class="modal-note-box" id="modalNoteBox" title="Tap to reveal full text">
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="typewriter-text"><span id="typeTarget"></span><span class="type-cursor" id="typeCursor"></span></p>
+        </div>
+
+        <div class="modal-nav">
+          <button type="button" class="modal-nav-btn" id="modalPrevBtn">← Previous</button>
+          <button type="button" class="modal-nav-btn primary" id="modalNextBtn">Next Star →</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Final Message Modal (Shown BEFORE the Heart Connects & Lights Up) -->
+    <div class="finale-modal" id="finaleModal" aria-hidden="true">
+      <div class="finale-card">
+        <div class="finale-heart">💗</div>
+        <h2 class="finale-title">Every Star Leads To You</h2>
+        <p class="finale-msg">
+          From our very first matching note and our first meeting, to every call, every trophy, and even the distance—every single moment with you means the world to me, Vaani 🤍🧿 Distance can never change how special you are to me 💘🎀
+        </p>
+        <div class="finale-actions">
+          <button type="button" class="finale-act-btn" id="connectHeartBtn">Connect Our Heart 💗</button>
+          <button type="button" class="finale-sub-btn" id="backToSkyBtn">View stars again ✨</button>
+        </div>
+      </div>
+    </div>
+</div>
+
+  <!-- =====================================================================
+       CHAPTER 3: VELVET MATCH (game.html)
+       ===================================================================== -->
+  <div class="chapter-view" id="view-game">
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Header & Compact Game HUD -->
+    <header class="game-header">
+      <h1 class="game-title">Velvet Match<span class="emj">💗</span></h1>
+      <div class="hud-bar">
+        <span>Matched <span class="hud-val" id="matchCount">0</span> / 6</span>
+        <span class="hud-sep"></span>
+        <span>Moves <span class="hud-val" id="moveCount">0</span></span>
+      </div>
+    </header>
+
+    <!-- Adaptive 3x4 (Mobile) / 4x3 (Desktop) Photo Memory Grid -->
+    <main class="board-stage">
+      <div class="memory-grid" id="memoryGrid" aria-label="Memory matching board"></div>
+    </main>
+
+    <footer class="game-footer" id="gameFooter">
+      Match all 6 photo pairs to unlock the next surprise ✨
+    </footer>
+
+    <!-- Matched Pair Spotlight Pop-Out Frame (🎀) -->
+    <div class="match-spotlight" id="matchSpotlight" aria-hidden="true">
+      <div class="spotlight-card" id="spotlightCard">
+        <div class="spotlight-bow" aria-hidden="true">🎀</div>
+        <div class="spotlight-inner">
+          <img id="spotlightImg" class="spotlight-img" alt="Matched photo" decoding="async" />
+        </div>
+        <div class="spotlight-tag">MATCHED 🎀</div>
+      </div>
+    </div>
+
+    <!-- Final Closing Note -> Redirects to last.html -->
+    <section class="final-overlay" id="finalOverlay" aria-hidden="true">
+      <div class="final-card">
+        <div class="final-badge">ONE LAST SURPRISE · FOR VAANI</div>
+        <div class="final-heart">💗</div>
+        <h2 class="final-title" id="finalTitle"></h2>
+        <div class="final-divider"></div>
+        <p class="final-note" id="finalNoteText"></p>
+        <div class="final-sign" id="finalSign"></div>
+        <div class="final-actions">
+          <button type="button" class="next-site-btn" id="lastPartBtn">
+            <span>Move to Last part of the website</span>
+            <span>→</span>
+          </button>
+          <button type="button" class="play-again-btn" id="playAgainBtn">Play Again ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smooth Exit Veil into last.html -->
+    <div class="exit-veil" id="exitVeil">
+      <div class="exit-text">Taking you to the final part... 💗</div>
+    </div>
+</div>
+
+  <script>
+    // =========================================================================
+    // SHARED DISPLAY SHARPNESS & CONTINUOUS AUDIO ENGINE (until.mp3)
+    // =========================================================================
+    function isDesktopHD() {
+      return window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+    }
+
+    function getOptimalDpr() {
+      const raw = window.devicePixelRatio || 1;
+      // Crystal-clear 1.5x-2x on 1x laptop/FHD displays without exceeding 2x (zero lag)
+      return isDesktopHD() ? Math.max(1.5, Math.min(raw, 2)) : Math.min(raw, 2);
+    }
+
+    function makeHeartSprite() {
+      const dim = isDesktopHD() ? 192 : 128;
+      const c = document.createElement("canvas");
+      c.width = dim;
+      c.height = dim;
+      const g = c.getContext("2d");
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.font = `${Math.round(dim * 0.75)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+      g.fillText("💗", dim / 2, dim * 0.545);
+      return c;
+    }
+
+    const SHARED_HEART_SPRITE = makeHeartSprite();
+
+    const SharedBGM = (function initContinuousBGM() {
+      const TARGET_VOL = 0.56;
+      const audio = document.getElementById("uifyAudio");
+      let isFadingOut = false;
+      let startedOnce = false;
+
+      function fadeIn() {
+        try {
+          audio.volume = 0.05;
+          const t0 = performance.now();
+          function step(now) {
+            if (isFadingOut || audio.paused) return;
+            const p = Math.min(1, (now - t0) / 800);
+            audio.volume = 0.05 + (TARGET_VOL - 0.05) * p;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        } catch (_) {}
+      }
+
+      function removeUnlockHooks() {
+        window.removeEventListener("pointerdown", unlockOnGesture, true);
+        window.removeEventListener("touchstart", unlockOnGesture, true);
+        window.removeEventListener("click", unlockOnGesture, true);
+        window.removeEventListener("keydown", unlockOnGesture, true);
+      }
+
+      function tryPlay() {
+        if (!audio || isFadingOut) return;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (!startedOnce) {
+              startedOnce = true;
+              fadeIn();
+            } else {
+              audio.volume = TARGET_VOL;
+            }
+            removeUnlockHooks();
+          }).catch(() => {});
+        }
+      }
+
+      function unlockOnGesture() {
+        if (audio && audio.paused && !isFadingOut) tryPlay();
+      }
+
+      window.addEventListener("pointerdown", unlockOnGesture, { capture: true, passive: true });
+      window.addEventListener("touchstart", unlockOnGesture, { capture: true, passive: true });
+      window.addEventListener("click", unlockOnGesture, { capture: true, passive: true });
+      window.addEventListener("keydown", unlockOnGesture, { capture: true, passive: true });
+
+      if (audio) {
+        audio.addEventListener("canplay", () => {
+          if (audio.paused && !isFadingOut) tryPlay();
+        }, { once: true });
+      }
+
+      function fadeOut() {
+        isFadingOut = true;
+        removeUnlockHooks();
+        if (!audio || audio.paused) return;
+        const startVol = audio.volume;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / 520);
+          audio.volume = Math.max(0, startVol * (1 - p));
+          if (p < 1) requestAnimationFrame(step);
+          else audio.pause();
+        }
+        requestAnimationFrame(step);
+      }
+
+      tryPlay();
+      return { tryPlay, fadeOut };
+    })();
+
+    // =========================================================================
+    // GLOBAL 60FPS HEART STACKING -> SWAP -> REVERSE HEART STACKING CURTAIN
+    // =========================================================================
+    const HeartCurtain = (function initHeartCurtain() {
+      const canvas = document.getElementById("transitionCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      let isRunning = false;
+
+      function runTransition(onCovered) {
+        if (isRunning) return;
+        isRunning = true;
+
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const dpr = getOptimalDpr();
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        canvas.classList.add("active");
+
+        // Exact symmetrical grid from locker.html / constellation.html / game.html
+        const size = Math.max(80, Math.min(180, Math.min(W, H) * 0.22));
+        const stepX = size * 0.66;
+        const stepY = size * 0.60;
+        const halfCols = Math.ceil((W / 2) / stepX) + 1;
+        const rows = Math.ceil(H / stepY) + 3;
+        const centerX = W / 2;
+        const maxDistX = Math.max(1, W / 2);
+
+        const hearts = [];
+        let maxInEnd = 0;
+        let maxOutEnd = 0;
+
+        for (let r = 0; r < rows; r++) {
+          const restY = (r - 1) * stepY;
+          const rowFromBottom = (rows - 1) - r;
+          const isOffsetRow = r % 2 === 1;
+
+          for (let c = -halfCols; c <= halfCols; c++) {
+            const x = centerX + (c + (isOffsetRow ? 0.5 : 0)) * stepX;
+            if (x < -size || x > W + size) continue;
+
+            const normDist = Math.abs(x - centerX) / maxDistX;
+
+            // Phase 1: Stack UP from bottom to restY
+            const inDelay = (rowFromBottom * 30) + (normDist * 130);
+            const inDur = 520;
+            if (inDelay + inDur > maxInEnd) maxInEnd = inDelay + inDur;
+
+            // Phase 2: Reverse-Stack UP off the top from restY
+            const outDelay = 55 + (r * 25) + ((1 - normDist) * 100);
+            const outDur = 500;
+            if (outDelay + outDur > maxOutEnd) maxOutEnd = outDelay + outDur;
+
+            hearts.push({
+              x,
+              startY: restY + H * 0.32 + size,
+              restY,
+              endY: restY - H * 0.36 - size,
+              size: size * 1.08,
+              inDelay,
+              inDur,
+              outDelay,
+              outDur
+            });
+          }
+        }
+
+        let phase = "stackIn"; // "stackIn" | "hold" | "stackOut"
+        let phaseStart = performance.now();
+        const HOLD_MS = 110;
+        let swapped = false;
+
+        function frame(now) {
+          ctx.clearRect(0, 0, W, H);
+          const elapsed = now - phaseStart;
+
+          if (phase === "stackIn") {
+            const prog = Math.min(1, elapsed / maxInEnd);
+            const veilAlpha = Math.max(0, Math.min(1, (prog - 0.14) / 0.64));
+            if (veilAlpha > 0) {
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = `rgba(38, 8, 22, ${veilAlpha.toFixed(3)})`;
+              ctx.fillRect(0, 0, W, H);
+            }
+
+            for (let i = 0; i < hearts.length; i++) {
+              const h = hearts[i];
+              const tRaw = (elapsed - h.inDelay) / h.inDur;
+              if (tRaw <= 0) continue;
+              const t = Math.min(1, tRaw);
+              const ease = 1 - Math.pow(1 - t, 3);
+              const curY = h.startY + (h.restY - h.startY) * ease;
+              const s = h.size * (0.45 + 0.55 * ease);
+              ctx.globalAlpha = Math.min(1, t * 2.2);
+              ctx.drawImage(SHARED_HEART_SPRITE, h.x - s / 2, curY - s / 2, s, s);
+            }
+
+            if (elapsed >= maxInEnd + 30) {
+              phase = "hold";
+              phaseStart = now;
+              if (!swapped) {
+                swapped = true;
+                if (typeof onCovered === "function") onCovered();
+              }
+            }
+          } else if (phase === "hold") {
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "rgba(38, 8, 22, 1)";
+            ctx.fillRect(0, 0, W, H);
+            for (let i = 0; i < hearts.length; i++) {
+              const h = hearts[i];
+              ctx.drawImage(SHARED_HEART_SPRITE, h.x - h.size / 2, h.restY - h.size / 2, h.size, h.size);
+            }
+            if (elapsed >= HOLD_MS) {
+              phase = "stackOut";
+              phaseStart = now;
+            }
+          } else if (phase === "stackOut") {
+            const prog = Math.min(1, elapsed / maxOutEnd);
+            const veilAlpha = Math.max(0, 1 - Math.max(0, (prog - 0.12) / 0.62));
+            if (veilAlpha > 0) {
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = `rgba(38, 8, 22, ${veilAlpha.toFixed(3)})`;
+              ctx.fillRect(0, 0, W, H);
+            }
+
+            for (let i = 0; i < hearts.length; i++) {
+              const h = hearts[i];
+              const tRaw = (elapsed - h.outDelay) / h.outDur;
+              if (tRaw >= 1) continue;
+
+              if (tRaw <= 0) {
+                ctx.globalAlpha = 1;
+                ctx.drawImage(SHARED_HEART_SPRITE, h.x - h.size / 2, h.restY - h.size / 2, h.size, h.size);
+              } else {
+                const ease = Math.pow(tRaw, 2.3);
+                const curY = h.restY + (h.endY - h.restY) * ease;
+                const s = h.size * (1 - 0.42 * ease);
+                ctx.globalAlpha = Math.max(0, 1 - tRaw * 1.15);
+                ctx.drawImage(SHARED_HEART_SPRITE, h.x - s / 2, curY - s / 2, s, s);
+              }
+            }
+
+            if (elapsed >= maxOutEnd + 30) {
+              ctx.clearRect(0, 0, W, H);
+              canvas.classList.remove("active");
+              isRunning = false;
+              return;
+            }
+          }
+
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      return { runTransition };
+    })();
+
+    // =========================================================================
+    // GENTLE BACKGROUND PREFETCHER FOR CONSTELLATION & GAME PHOTOS
+    // (Triggered ONLY after recent.html finishes baking re1–re5 -> zero startup lag!)
+    // =========================================================================
+    const resolvedMemorySrcMap = new Map();
+    let warmStarted = false;
+    function warmUpcomingAssets() {
+      if (warmStarted) return;
+      warmStarted = true;
+      const memFiles = ["me8.jpg", "me2.jpg", "me1.jpg", "me3.jpg", "me9.jpg", "me4.jpg", "me5.jpg", "me7.jpg", "me11.jpg", "me10.jpg", "me6.jpg"];
+      const gameFiles = ["pu1.jpg", "pu2.jpg", "pu3.jpg", "pu4.jpg", "pu5.jpg", "pu6.jpg"];
+
+      let idx = 0;
+      function loadNextMem() {
+        if (idx >= memFiles.length) {
+          gameFiles.forEach((src) => {
+            const im = new Image();
+            im.src = src;
+            if (typeof im.decode === "function") im.decode().catch(() => {});
+          });
+          return;
+        }
+        const i = idx++;
+        const file = memFiles[i];
+        const p1 = new Image();
+        p1.onload = () => {
+          resolvedMemorySrcMap.set(i, file);
+          setTimeout(loadNextMem, 35);
+        };
+        p1.onerror = () => {
+          const alt = `memory/${file}`;
+          const p2 = new Image();
+          p2.onload = () => {
+            resolvedMemorySrcMap.set(i, alt);
+            setTimeout(loadNextMem, 35);
+          };
+          p2.onerror = () => setTimeout(loadNextMem, 35);
+          p2.src = alt;
+        };
+        p1.src = file;
+      }
+      setTimeout(loadNextMem, 150);
+    }
+
+    // =========================================================================
+    // CHAPTER MODULE 1: THE GIRL TODAY (recent.html — Single-Canvas 60fps FHD)
+    // =========================================================================
+    const RecentModule = (function buildRecentModule() {
+      const root = document.getElementById("view-recent");
+      const canvas = document.getElementById("stageCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      const pageVeil = document.getElementById("pageVeil");
+      const touchStage = document.getElementById("touchStage");
+      const zoomPill = document.getElementById("zoomPill");
+      const chapterSub = document.getElementById("chapterSub");
+      const captionPanel = document.getElementById("captionPanel");
+      const capTitle = document.getElementById("capTitle");
+      const capBody = document.getElementById("capBody");
+      const dotsEl = document.getElementById("dots");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const zoomCaptionBar = document.getElementById("zoomCaptionBar");
+      const zoomTitle = document.getElementById("zoomTitle");
+      const zoomHint = document.getElementById("zoomHint");
+
+      const LOOKS = [
+        {
+          src: "re1.jpg",
+          orientation: "landscape",
+          rotCCW: true,
+          trimBars: false,
+          focusY: 0.50,
+          title: "Those eyes though... 😍",
+          caption: "Okay excuse me?? Those big pretty eyes, the jhumkas, and that cute little smirk—how am I supposed to focus on literally anything else when you look at the camera like that 🤭💘 Touch wood, too pretty for your own good 🧿💗"
+        },
+        {
+          src: "re2.jpg",
+          orientation: "portrait",
+          rotCCW: false,
+          trimBars: false,
+          focusY: 0.30,
+          title: "Golden hour at midnight 🤍",
+          caption: "Yellow was literally invented just for you 🥰🤍 Standing there in that ethnic fit with those curls and that soft smile—the whole street got brighter the second you stepped outside, no exaggeration 🎀🧿💗"
+        },
+        {
+          src: "re3.jpg",
+          orientation: "landscape",
+          rotCCW: false,
+          trimBars: true,
+          focusY: 0.50,
+          title: "Beauty with the trophies 💘",
+          caption: "All those trophies and medals behind you and somehow you are still the biggest flex in this entire room 😍🤭 That dark green velvet and those curls?? Straight out of a movie, I swear 💗🧿"
+        },
+        {
+          src: "re4.jpg",
+          orientation: "portrait",
+          rotCCW: false,
+          trimBars: false,
+          focusY: 0.22,
+          title: "Wait, Vogue mode?? 😍",
+          caption: "Hold on, did I accidentally open a magazine cover or something?? 🤭💘 That dress, that pose, that effortless confidence—genuinely speechless every single time I see this photo 😍 Touch wood a thousand times 🧿💗"
+        },
+        {
+          src: "re5.jpg",
+          orientation: "landscape",
+          rotCCW: false,
+          trimBars: false,
+          focusY: 0.40,
+          title: "My favorite comfort view 🥰",
+          caption: "Zero effort, messy curls, chin resting on your hand—and still my absolute favorite face in the whole world 🥰🤍 You have no idea how peaceful it feels just looking at this sweet smile 🎀💗🧿"
+        }
+      ];
+
+      // Pre-cached sprites
+      const orbSprite = document.createElement("canvas");
+      orbSprite.width = 40;
+      orbSprite.height = 40;
+      const oCtx = orbSprite.getContext("2d");
+      const oGrad = oCtx.createRadialGradient(20, 20, 0, 20, 20, 20);
+      oGrad.addColorStop(0, "rgba(255, 242, 248, 0.94)");
+      oGrad.addColorStop(0.35, "rgba(255, 114, 174, 0.45)");
+      oGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      oCtx.fillStyle = oGrad;
+      oCtx.fillRect(0, 0, 40, 40);
+
+      const starSprite = document.createElement("canvas");
+      starSprite.width = 44;
+      starSprite.height = 44;
+      const sCtx = starSprite.getContext("2d");
+      sCtx.translate(22, 22);
+      sCtx.fillStyle = "rgba(255, 244, 250, 0.96)";
+      sCtx.beginPath();
+      sCtx.moveTo(0, -15);
+      sCtx.quadraticCurveTo(1.5, -1.5, 15, 0);
+      sCtx.quadraticCurveTo(1.5, 1.5, 0, 15);
+      sCtx.quadraticCurveTo(-1.5, 1.5, -15, 0);
+      sCtx.quadraticCurveTo(-1.5, -1.5, 0, -15);
+      sCtx.closePath();
+      sCtx.fill();
+
+      const auraSprite = document.createElement("canvas");
+      auraSprite.width = 256;
+      auraSprite.height = 256;
+      const aCtx = auraSprite.getContext("2d");
+      const aGrad = aCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      aGrad.addColorStop(0, "rgba(255, 77, 141, 0.36)");
+      aGrad.addColorStop(0.48, "rgba(255, 77, 141, 0.11)");
+      aGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      aCtx.fillStyle = aGrad;
+      aCtx.fillRect(0, 0, 256, 256);
+
+      function traceRR(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      function detectVerticalCrop(img) {
+        const fallback = { sy: Math.floor(img.naturalHeight * 0.35), sh: Math.floor(img.naturalHeight * 0.30) };
+        try {
+          const probe = document.createElement("canvas");
+          const pw = 64;
+          const ph = Math.max(64, Math.round((img.naturalHeight / img.naturalWidth) * pw));
+          probe.width = pw;
+          probe.height = ph;
+          const pCtx = probe.getContext("2d", { willReadFrequently: true });
+          pCtx.drawImage(img, 0, 0, pw, ph);
+          const data = pCtx.getImageData(0, 0, pw, ph).data;
+
+          let top = 0, bottom = ph - 1;
+          for (let y = 0; y < ph; y++) {
+            let sum = 0;
+            for (let x = 8; x < pw - 8; x += 4) {
+              const idx = (y * pw + x) * 4;
+              sum += data[idx] + data[idx + 1] + data[idx + 2];
+            }
+            if (sum / ((pw - 16) / 4) > 26) { top = y; break; }
+          }
+          for (let y = ph - 1; y >= top; y--) {
+            let sum = 0;
+            for (let x = 8; x < pw - 8; x += 4) {
+              const idx = (y * pw + x) * 4;
+              sum += data[idx] + data[idx + 1] + data[idx + 2];
+            }
+            if (sum / ((pw - 16) / 4) > 26) { bottom = y; break; }
+          }
+          if (bottom - top > ph * 0.16) {
+            const sc = img.naturalHeight / ph;
+            return { sy: Math.round(top * sc), sh: Math.round((bottom - top) * sc) };
+          }
+        } catch (_) {}
+        return fallback;
+      }
+
+      const bakedCards = new Array(LOOKS.length).fill(null);
+      const photoReady = new Array(LOOKS.length).fill(false);
+      const photoResolvers = LOOKS.map(() => {
+        let resolve;
+        const promise = new Promise((r) => { resolve = r; });
+        return { promise, resolve };
+      });
+      let bakingStarted = false;
+
+      function bakeFramedCard(look, idx, img) {
+        const isPort = look.orientation === "portrait";
+        const hd = isDesktopHD();
+        // Crystal-clear FHD dimensions on desktop/laptop, butter-smooth mobile dimensions on phone
+        const cw = isPort ? (hd ? 900 : 510) : (hd ? 1280 : 720);
+        const ch = isPort ? (hd ? 1200 : 680) : (hd ? 762 : 428);
+        const pad = Math.round(Math.min(cw, ch) * 0.022);
+        const outerR = Math.round(Math.min(cw, ch) * 0.055);
+        const innerR = Math.max(8, outerR - pad);
+
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (look.trimBars) {
+          const crop = detectVerticalCrop(img);
+          sy = crop.sy;
+          sh = crop.sh;
+        }
+
+        const norm = document.createElement("canvas");
+        const nCtx = norm.getContext("2d");
+        nCtx.imageSmoothingEnabled = true;
+        nCtx.imageSmoothingQuality = "high";
+
+        if (look.rotCCW) {
+          const sc = Math.min(1, Math.max(cw, ch) / Math.max(sw, sh));
+          norm.width = Math.max(1, Math.round(sh * sc));
+          norm.height = Math.max(1, Math.round(sw * sc));
+          nCtx.translate(norm.width / 2, norm.height / 2);
+          nCtx.rotate(-Math.PI / 2);
+          nCtx.drawImage(img, sx, sy, sw, sh, -norm.height / 2, -norm.width / 2, norm.height, norm.width);
+        } else {
+          const sc = Math.min(1, Math.max(cw, ch) / Math.max(sw, sh));
+          norm.width = Math.max(1, Math.round(sw * sc));
+          norm.height = Math.max(1, Math.round(sh * sc));
+          nCtx.drawImage(img, sx, sy, sw, sh, 0, 0, norm.width, norm.height);
+        }
+
+        const card = document.createElement("canvas");
+        card.width = cw;
+        card.height = ch;
+        const cCtx = card.getContext("2d");
+        cCtx.imageSmoothingEnabled = true;
+        cCtx.imageSmoothingQuality = "high";
+
+        const borderGrad = cCtx.createLinearGradient(0, 0, cw, ch);
+        borderGrad.addColorStop(0, "rgba(255, 224, 238, 0.92)");
+        borderGrad.addColorStop(0.5, "rgba(255, 92, 152, 0.72)");
+        borderGrad.addColorStop(1, "rgba(255, 214, 232, 0.88)");
+
+        traceRR(cCtx, 0, 0, cw, ch, outerR);
+        cCtx.fillStyle = borderGrad;
+        cCtx.fill();
+
+        const iw = cw - pad * 2;
+        const ih = ch - pad * 2;
+        cCtx.save();
+        traceRR(cCtx, pad, pad, iw, ih, innerR);
+        cCtx.clip();
+
+        cCtx.fillStyle = "#14030c";
+        cCtx.fillRect(pad, pad, iw, ih);
+
+        const scale = Math.max(iw / norm.width, ih / norm.height);
+        const dw = norm.width * scale;
+        const dh = norm.height * scale;
+        const dx = pad + (iw - dw) / 2;
+        const dy = pad + (ih - dh) * look.focusY;
+        cCtx.drawImage(norm, dx, dy, dw, dh);
+
+        const badgeH = Math.round(Math.min(cw, ch) * 0.072);
+        const badgeW = Math.round(badgeH * 2.55);
+        const bx = pad + Math.round(pad * 1.15);
+        const by = pad + Math.round(pad * 1.15);
+        traceRR(cCtx, bx, by, badgeW, badgeH, badgeH / 2);
+        cCtx.fillStyle = "rgba(16, 3, 10, 0.68)";
+        cCtx.fill();
+        cCtx.strokeStyle = "rgba(255, 206, 226, 0.42)";
+        cCtx.lineWidth = Math.max(1.5, pad * 0.16);
+        cCtx.stroke();
+
+        cCtx.fillStyle = "#ffe0ec";
+        cCtx.font = `600 ${Math.round(badgeH * 0.48)}px 'Cinzel', Georgia, serif`;
+        cCtx.textAlign = "center";
+        cCtx.textBaseline = "middle";
+        cCtx.fillText(`0${idx + 1} / 0${LOOKS.length}`, bx + badgeW / 2, by + badgeH / 2 + 1);
+
+        cCtx.restore();
+        return card;
+      }
+
+      function startBaking(idx = 0) {
+        if (idx === 0) {
+          if (bakingStarted) return;
+          bakingStarted = true;
+        }
+        if (idx >= LOOKS.length) {
+          warmUpcomingAssets();
+          return;
+        }
+        const look = LOOKS[idx];
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          bakedCards[idx] = bakeFramedCard(look, idx, img);
+          photoReady[idx] = true;
+          photoResolvers[idx].resolve();
+          setTimeout(() => startBaking(idx + 1), 24);
+        };
+        img.onerror = () => {
+          photoReady[idx] = true;
+          photoResolvers[idx].resolve();
+          setTimeout(() => startBaking(idx + 1), 24);
+        };
+        img.src = look.src;
+      }
+
+      let W = 0, H = 0, dpr = 1;
+      let slotCX = 0, slotCY = 0, slotW = 300, slotH = 300;
+      let capTopY = 0, capLeftX = 0, capWidth = 300;
+      let particles = [];
+      let highlightSparks = [];
+
+      let currentIndex = 0;
+      let visualIndex = 0;
+      let dragStartIndex = 0;
+      let dragging = false;
+      let isLeaving = false;
+      let isMounted = false;
+      let rafId = null;
+
+      let zoomProgress = 0;
+      let zoomTarget = 0;
+      let zoomMode = "none";
+      let zoomCardIdx = 0;
+      let zoomOnTop = false;
+
+      const seenSet = new Set([0]);
+      const dotEls = [];
+
+      LOOKS.forEach((_, idx) => {
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        dot.addEventListener("click", () => goToIndex(idx));
+        dotsEl.appendChild(dot);
+        dotEls.push(dot);
+      });
+
+      function measureLayout() {
+        const sr = touchStage.getBoundingClientRect();
+        slotCX = sr.left + sr.width / 2;
+        slotCY = sr.top + sr.height / 2;
+        slotW = Math.max(160, sr.width);
+        slotH = Math.max(160, sr.height);
+
+        const cr = captionPanel.getBoundingClientRect();
+        capTopY = cr.top;
+        capLeftX = cr.left;
+        capWidth = cr.width;
+      }
+
+      function getCardSize(idx) {
+        const isPort = LOOKS[idx].orientation === "portrait";
+        const hd = isDesktopHD();
+        if (isPort) {
+          const h = Math.min(slotH * 0.9, hd ? 440 : 350);
+          const w = Math.min(h * 0.75, W * 0.66);
+          return { w, h: w / 0.75 };
+        } else {
+          const w = Math.min(W * 0.86, slotH * 1.48, hd ? 580 : 390);
+          const h = Math.min(w / 1.68, slotH * 0.84);
+          return { w: h * 1.68, h };
+        }
+      }
+
+      function getZoomSize(idx) {
+        const isPort = LOOKS[idx].orientation === "portrait";
+        const hd = isDesktopHD();
+        const safeTop = 44;
+        const safeBot = 104;
+        const availH = Math.max(220, H - safeTop - safeBot);
+        const availW = W * 0.92;
+        if (isPort) {
+          const h = Math.min(availH * 0.94, hd ? 720 : 560);
+          const w = Math.min(h * 0.75, availW);
+          return { w, h: w / 0.75, cy: safeTop + availH / 2 };
+        } else {
+          const w = Math.min(availW, hd ? 980 : 620);
+          const h = Math.min(w / 1.68, availH * 0.88);
+          return { w: h * 1.68, h, cy: safeTop + availH / 2 };
+        }
+      }
+
+      function syncZoomPillPos() {
+        if (!isMounted || dragging || zoomProgress > 0.04 || zoomTarget > 0 || Math.abs(visualIndex - currentIndex) > 0.08) {
+          zoomPill.classList.remove("visible");
+          return;
+        }
+        const sz = getCardSize(currentIndex);
+        const right = slotCX + sz.w / 2 - 12;
+        const bottom = slotCY + sz.h / 2 - 12;
+        zoomPill.style.left = `${right.toFixed(1)}px`;
+        zoomPill.style.top = `${bottom.toFixed(1)}px`;
+        zoomPill.classList.add("visible");
+      }
+
+      function makeParticle(initial = false) {
+        const isStar = Math.random() < 0.35;
+        const base = Math.max(7, Math.min(18, Math.min(W, H) * 0.018));
+        return {
+          isStar,
+          x: Math.random() * W,
+          y: initial ? Math.random() * H : H + 20,
+          size: isStar ? base * (0.85 + Math.random() * 0.8) : base * (0.6 + Math.random() * 1.05),
+          vy: (H * 0.00022) + Math.random() * (H * 0.00036),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.02,
+          alpha: isStar ? (0.22 + Math.random() * 0.36) : (0.13 + Math.random() * 0.26),
+          sway: 6 + Math.random() * 9
+        };
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < 16; i++) particles.push(makeParticle(true));
+      }
+
+      function spawnCaptionSparkles() {
+        measureLayout();
+        for (let i = 0; i < 12; i++) {
+          const isStar = i % 2 === 0;
+          highlightSparks.push({
+            isStar,
+            x: capLeftX + capWidth * (0.08 + Math.random() * 0.84),
+            y: capTopY + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: -(0.65 + Math.random() * 1.05),
+            size: isStar ? (11 + Math.random() * 8) : (7 + Math.random() * 7),
+            life: 1,
+            decay: 0.013 + Math.random() * 0.009
+          });
+        }
+      }
+
+      function resize() {
+        if (!isMounted) return;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = getOptimalDpr();
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        measureLayout();
+        syncZoomPillPos();
+      }
+
+      let autoDelayTimer = null;
+      let autoHoldTimer = null;
+      let highlightTimer = null;
+      let zoomRunToken = 0;
+
+      function clearHighlightClasses() {
+        clearTimeout(highlightTimer);
+        captionPanel.classList.remove("is-highlighted", "spotlight-pop", "sheen-run");
+      }
+
+      function setCaptionContent(idx, dimForPreview = true) {
+        const look = LOOKS[idx];
+        clearHighlightClasses();
+        captionPanel.classList.toggle("dim-waiting", dimForPreview);
+        capTitle.textContent = look.title;
+        capBody.textContent = look.caption;
+      }
+
+      function triggerRemarkHighlight() {
+        if (!isMounted) return;
+        clearTimeout(highlightTimer);
+        captionPanel.classList.remove("dim-waiting", "spotlight-pop", "sheen-run");
+        requestAnimationFrame(() => {
+          if (!isMounted) return;
+          captionPanel.classList.add("is-highlighted", "spotlight-pop", "sheen-run");
+          spawnCaptionSparkles();
+        });
+        highlightTimer = setTimeout(() => {
+          captionPanel.classList.remove("spotlight-pop", "sheen-run");
+        }, 1150);
+      }
+
+      function cancelAutoZoom() {
+        zoomRunToken += 1;
+        clearTimeout(autoDelayTimer);
+        clearTimeout(autoHoldTimer);
+        autoDelayTimer = null;
+        autoHoldTimer = null;
+      }
+
+      function openZoom(idx, isAuto) {
+        if (!isAuto) cancelAutoZoom();
+        zoomCardIdx = idx;
+        zoomMode = isAuto ? "auto" : "manual";
+        zoomTarget = 1;
+        zoomTitle.textContent = LOOKS[idx].title;
+        zoomHint.classList.toggle("hidden", isAuto);
+        zoomCaptionBar.classList.add("show");
+        zoomCaptionBar.setAttribute("aria-hidden", "false");
+        syncZoomPillPos();
+      }
+
+      function closeZoom(shouldHighlight = false) {
+        clearTimeout(autoHoldTimer);
+        autoHoldTimer = null;
+        zoomTarget = 0;
+        zoomMode = "none";
+        zoomCaptionBar.classList.remove("show");
+        zoomCaptionBar.setAttribute("aria-hidden", "true");
+        if (shouldHighlight) {
+          setTimeout(() => {
+            if (isMounted && !isLeaving && zoomTarget === 0) triggerRemarkHighlight();
+          }, 260);
+        }
+      }
+
+      function scheduleAutoZoom(targetIdx, settleMs) {
+        cancelAutoZoom();
+        const token = zoomRunToken;
+        setCaptionContent(targetIdx, true);
+
+        const waitDelay = new Promise((res) => {
+          autoDelayTimer = setTimeout(res, settleMs);
+        });
+        const waitPhoto = photoReady[targetIdx]
+          ? Promise.resolve()
+          : photoResolvers[targetIdx].promise;
+
+        Promise.all([waitDelay, waitPhoto]).then(() => {
+          if (!isMounted || token !== zoomRunToken || isLeaving || dragging || currentIndex !== targetIdx) return;
+          openZoom(targetIdx, true);
+
+          autoHoldTimer = setTimeout(() => {
+            if (!isMounted || token !== zoomRunToken || zoomMode !== "auto" || currentIndex !== targetIdx) return;
+            closeZoom(true);
+          }, 1240);
+        });
+      }
+
+      function goToNextChapter() {
+        if (isLeaving) return;
+        isLeaving = true;
+        cancelAutoZoom();
+        closeZoom(false);
+        zoomPill.classList.remove("visible");
+        window.switchChapter("constellation");
+      }
+
+      function goToIndex(targetIdx, isInitialBoot = false) {
+        if (isLeaving) return;
+        if (targetIdx >= LOOKS.length) {
+          goToNextChapter();
+          return;
+        }
+        if (targetIdx < 0) return;
+
+        const changed = targetIdx !== currentIndex;
+        if (changed) {
+          cancelAutoZoom();
+          if (zoomTarget > 0) closeZoom(false);
+        }
+
+        currentIndex = targetIdx;
+        seenSet.add(currentIndex);
+
+        if (changed && !isInitialBoot) {
+          scheduleAutoZoom(currentIndex, 900);
+        } else if (isInitialBoot) {
+          visualIndex = 0;
+          setCaptionContent(0, true);
+        }
+
+        dotEls.forEach((dot, i) => {
+          dot.classList.toggle("active", i === currentIndex);
+          dot.classList.toggle("seen", seenSet.has(i));
+        });
+
+        prevBtn.disabled = currentIndex === 0;
+
+        if (currentIndex === LOOKS.length - 1) {
+          chapterSub.textContent = "Tap to expand · Swipe left for our stars ✨";
+          chapterSub.classList.add("final-hint");
+        } else {
+          chapterSub.textContent = "Swipe the gallery · Tap center photo to expand";
+          chapterSub.classList.remove("final-hint");
+        }
+      }
+
+      let startX = 0, startY = 0, dx = 0, dy = 0, startTime = 0;
+
+      zoomPill.addEventListener("pointerdown", (e) => e.stopPropagation());
+      zoomPill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isMounted && !isLeaving) openZoom(currentIndex, false);
+      });
+
+      canvas.addEventListener("click", () => {
+        if (!isMounted) return;
+        if (zoomTarget > 0 || zoomProgress > 0.15) {
+          cancelAutoZoom();
+          closeZoom(true);
+        }
+      });
+
+      touchStage.addEventListener("pointerdown", (e) => {
+        if (!isMounted || isLeaving || zoomTarget > 0 || zoomProgress > 0.15) return;
+        cancelAutoZoom();
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        dx = 0;
+        dy = 0;
+        startTime = performance.now();
+        dragStartIndex = visualIndex;
+        touchStage.setPointerCapture(e.pointerId);
+        zoomPill.classList.remove("visible");
+      });
+
+      touchStage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        dy = e.clientY - startY;
+
+        let effDx = dx;
+        if (dragStartIndex <= 0.05 && dx > 0) effDx = dx * 0.28;
+        const span = Math.max(200, W * 0.56);
+        visualIndex = Math.max(-0.35, Math.min(LOOKS.length - 0.55, dragStartIndex - effDx / span));
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        if (touchStage.hasPointerCapture(e.pointerId)) {
+          touchStage.releasePointerCapture(e.pointerId);
+        }
+
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(dx) / elapsed;
+        const moved = Math.hypot(dx, dy);
+        const tapLimit = Math.max(18, W * 0.04);
+        const swipeThreshold = Math.max(48, W * 0.13);
+
+        if (moved < tapLimit && elapsed < 450) {
+          const activeSz = getCardSize(currentIndex);
+          const halfW = activeSz.w / 2;
+          if (Math.abs(e.clientX - slotCX) <= halfW) {
+            openZoom(currentIndex, false);
+          } else if (e.clientX > slotCX + halfW && currentIndex < LOOKS.length - 1) {
+            goToIndex(currentIndex + 1);
+          } else if (e.clientX < slotCX - halfW && currentIndex > 0) {
+            goToIndex(currentIndex - 1);
+          }
+        } else if (dx < -swipeThreshold || (dx < -26 && velocity > 0.38)) {
+          goToIndex(currentIndex + 1);
+        } else if (dx > swipeThreshold || (dx > 26 && velocity > 0.38)) {
+          goToIndex(currentIndex - 1);
+        }
+      }
+
+      touchStage.addEventListener("pointerup", endDrag);
+      touchStage.addEventListener("pointercancel", endDrag);
+
+      prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
+      nextBtn.addEventListener("click", () => goToIndex(currentIndex + 1));
+
+      let lastNow = performance.now();
+
+      function render(now) {
+        if (!isMounted) return;
+        const dtMs = Math.min(34, Math.max(1, now - lastNow));
+        const dt = dtMs / 16.667;
+        const dtSec = dtMs / 1000;
+        lastNow = now;
+
+        if (!dragging) {
+          const diffIdx = currentIndex - visualIndex;
+          if (Math.abs(diffIdx) < 0.0015) visualIndex = currentIndex;
+          else visualIndex += diffIdx * (1 - Math.exp(-11.5 * dtSec));
+        }
+
+        const zDiff = zoomTarget - zoomProgress;
+        if (Math.abs(zDiff) < 0.002) zoomProgress = zoomTarget;
+        else {
+          const speed = zoomTarget > zoomProgress ? 10.5 : 12.5;
+          zoomProgress += zDiff * (1 - Math.exp(-speed * dtSec));
+        }
+
+        const shouldBeOnTop = zoomProgress > 0.02;
+        if (shouldBeOnTop !== zoomOnTop) {
+          zoomOnTop = shouldBeOnTop;
+          canvas.classList.toggle("zoom-on-top", zoomOnTop);
+        }
+
+        syncZoomPillPos();
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y -= p.vy * dt;
+          p.phase += p.speed * dt;
+          const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+          const pulse = 0.45 + 0.55 * Math.sin(p.phase);
+          const spr = p.isStar ? starSprite : orbSprite;
+          const sz = p.isStar ? p.size * (0.78 + 0.26 * pulse) : p.size;
+
+          ctx.globalAlpha = p.alpha * pulse * (1 - zoomProgress * 0.7);
+          ctx.drawImage(spr, x - sz / 2, p.y - sz / 2, sz, sz);
+          if (p.y < -p.size) particles[i] = makeParticle(false);
+        }
+
+        const activeSz = getCardSize(currentIndex);
+        const auraW = activeSz.w * 1.65;
+        const auraH = activeSz.h * 1.55;
+        ctx.globalAlpha = 0.9 * (1 - zoomProgress * 0.55);
+        ctx.drawImage(auraSprite, slotCX - auraW / 2, slotCY - auraH / 2, auraW, auraH);
+
+        const spreadX = Math.min(W * 0.46, activeSz.w * 0.86);
+        const order = [];
+        for (let i = 0; i < LOOKS.length; i++) {
+          order.push({ idx: i, diff: i - visualIndex, abs: Math.abs(i - visualIndex) });
+        }
+        order.sort((a, b) => b.abs - a.abs);
+
+        for (let k = 0; k < order.length; k++) {
+          const { idx, diff, abs } = order[k];
+          if (abs > 2.2) continue;
+          if (zoomProgress > 0.01 && idx === zoomCardIdx) continue;
+
+          const bmp = bakedCards[idx];
+          const sz = getCardSize(idx);
+          const clamped = Math.max(-2, Math.min(2, diff));
+          const tx = clamped * spreadX * (abs > 1 ? 0.84 : 1);
+          const scale = Math.max(0.68, 1 - abs * 0.20);
+          const alpha = (abs <= 1 ? (1 - abs * 0.48) : Math.max(0, 0.52 - (abs - 1) * 0.45)) * (1 - zoomProgress * 0.85);
+
+          const dw = sz.w * scale;
+          const dh = sz.h * scale;
+          const cx = slotCX + tx;
+          const cy = slotCY + abs * 6;
+
+          ctx.globalAlpha = Math.max(0, alpha);
+          if (bmp) {
+            ctx.drawImage(bmp, cx - dw / 2, cy - dh / 2, dw, dh);
+          } else {
+            ctx.fillStyle = "rgba(42, 9, 25, 0.72)";
+            traceRR(ctx, cx - dw / 2, cy - dh / 2, dw, dh, 18);
+            ctx.fill();
+          }
+        }
+
+        if (zoomProgress > 0.01) {
+          const ease = 1 - Math.pow(1 - zoomProgress, 2.2);
+
+          ctx.globalAlpha = 0.9 * ease;
+          ctx.fillStyle = "#090105";
+          ctx.fillRect(0, 0, W, H);
+
+          const zSz = getZoomSize(zoomCardIdx);
+          const cSz = getCardSize(zoomCardIdx);
+          const curW = cSz.w + (zSz.w - cSz.w) * ease;
+          const curH = cSz.h + (zSz.h - cSz.h) * ease;
+          const curCY = slotCY + (zSz.cy - slotCY) * ease;
+
+          ctx.globalAlpha = 0.85 * ease;
+          ctx.drawImage(auraSprite, W / 2 - curW * 0.78, curCY - curH * 0.75, curW * 1.56, curH * 1.5);
+
+          const bmp = bakedCards[zoomCardIdx];
+          ctx.globalAlpha = 1;
+          if (bmp) ctx.drawImage(bmp, W / 2 - curW / 2, curCY - curH / 2, curW, curH);
+        }
+
+        for (let i = highlightSparks.length - 1; i >= 0; i--) {
+          const s = highlightSparks[i];
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.life -= s.decay * dt;
+          if (s.life <= 0) {
+            highlightSparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.sin(s.life * Math.PI) * 0.94;
+          const spr = s.isStar ? starSprite : orbSprite;
+          ctx.drawImage(spr, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(render);
+      }
+
+      function mount() {
+        isMounted = true;
+        isLeaving = false;
+        root.classList.add("is-mounted");
+        document.title = "The Girl Today 💗";
+        startBaking(0);
+        resize();
+        initParticles();
+        goToIndex(0, true);
+        lastNow = performance.now();
+        rafId = requestAnimationFrame(render);
+
+        Promise.race([
+          photoResolvers[0].promise,
+          new Promise((r) => setTimeout(r, 700))
+        ]).then(() => {
+          if (!isMounted) return;
+          measureLayout();
+          requestAnimationFrame(() => {
+            if (!isMounted) return;
+            pageVeil.classList.add("hidden");
+            scheduleAutoZoom(0, 2000);
+          });
+        });
+      }
+
+      function unmount() {
+        isMounted = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        cancelAutoZoom();
+        clearHighlightClasses();
+        closeZoom(false);
+        zoomPill.classList.remove("visible");
+        root.classList.remove("is-mounted");
+      }
+
+      function onKeydown(e) {
+        if (!isMounted || isLeaving) return;
+        if (e.key === "Escape" && (zoomTarget > 0 || zoomProgress > 0.1)) {
+          cancelAutoZoom();
+          closeZoom(true);
+          return;
+        }
+        if (zoomTarget > 0) return;
+        if (e.key === "ArrowRight") goToIndex(currentIndex + 1);
+        else if (e.key === "ArrowLeft") goToIndex(currentIndex - 1);
+        else if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          openZoom(currentIndex, false);
+        }
+      }
+
+      function onVisibilityChange(hidden) {
+        if (!isMounted) return;
+        if (hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          lastNow = performance.now();
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      return { mount, unmount, onResize: resize, onKeydown, onVisibilityChange };
+    })();
+
+    // =========================================================================
+    // CHAPTER MODULE 2: OUR CONSTELLATION (constellation.html)
+    // =========================================================================
+    const ConstellationModule = (function buildConstellationModule() {
+      const root = document.getElementById("view-constellation");
+      const canvas = document.getElementById("skyCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const skyStage = document.getElementById("skyStage");
+      const skyFooter = document.getElementById("skyFooter");
+      const skySub = document.getElementById("skySub");
+      const progressText = document.getElementById("progressText");
+      const finaleBtn = document.getElementById("finaleBtn");
+
+      const MEMORIES = [
+        {
+          file: "me8.jpg",
+          nx: 0.50, ny: 0.27,
+          title: "Our First Matching Note ✨",
+          note: "The very first time we put up the exact same note on Instagram 🤭🤍 Such a small thing, yet it felt so special seeing our notes match like that 💗🎀"
+        },
+        {
+          file: "me2.jpg",
+          nx: 0.30, ny: 0.11,
+          title: "The First Day We Met 💗",
+          note: "The day we finally met for the very first time 🥰🤍 And yes—I was late by one hour, sorry for that! 🤭💘 Thank you for waiting for me, because meeting you that day made everything completely worth it 🧿💗"
+        },
+        {
+          file: "me1.jpg",
+          nx: 0.09, ny: 0.29,
+          title: "Flowers Just For You 🎀",
+          note: "I brought these flowers especially for you 🥰🎀 Seeing you with them made me so happy—honestly you deserve all the pretty flowers in the world 💗🤍"
+        },
+        {
+          file: "me3.jpg",
+          nx: 0.17, ny: 0.54,
+          title: "Purest Happiness 🥰",
+          note: "We were genuinely so, so happy that day 😍💗 Just pure smiles, good energy, and zero worries—definitely one of my favorite days with you 🧿🤍"
+        },
+        {
+          file: "me9.jpg",
+          nx: 0.33, ny: 0.74,
+          title: "Our First Kiss 💘",
+          note: "Our very first kiss 🤭💘 A moment I am honestly never going to forget—my heart was racing like crazy and everything around us just paused 💗🧿"
+        },
+        {
+          file: "me4.jpg",
+          nx: 0.50, ny: 0.90,
+          title: "Still That Same First Day 😍",
+          note: "From that exact same first day together 🤭💗 One moment just wasn’t enough—I still smile every single time I look back at this photo 🥰💘"
+        },
+        {
+          file: "me5.jpg",
+          nx: 0.67, ny: 0.74,
+          title: "My Favorite Hobby 🤭",
+          note: "Me teasing and troubling you on video call as usual 🤭💘 Honestly, annoying you a little bit and watching your cute reactions is my favorite thing ever 😍🎀"
+        },
+        {
+          file: "me7.jpg",
+          nx: 0.83, ny: 0.54,
+          title: "Fell Asleep On Call 🤍",
+          note: "When you fell asleep right in the middle of our video call 🥰🤍 You looked so peaceful and adorable—literally the cutest view to end the night with 💗🧿"
+        },
+        {
+          file: "me11.jpg",
+          nx: 0.91, ny: 0.29,
+          title: "Tournament Day With Mummy 🤍",
+          note: "This sweet photo with your mummy at your swimming tournament 🥰🤍 Love seeing you out there doing your thing with the people who cheer for you the most 💗🧿"
+        },
+        {
+          file: "me10.jpg",
+          nx: 0.70, ny: 0.11,
+          title: "My Little Champion 😍",
+          note: "Look at all those trophies you won!! 😍💗 You have no idea how happy and proud I felt seeing this—my talented cutie killing it as always 🧿💘🎀"
+        },
+        {
+          file: "me6.jpg",
+          nx: 0.50, ny: 0.49,
+          isCenter: true,
+          title: "Until We Meet Again 💗",
+          note: "We met back-to-back the very next day right before I had to leave for Pune 🤍 It was the last time we met before going far, and leaving you was the hardest part—no matter the distance, you’re always right here at the center of my heart 💗💘🧿"
+        }
+      ];
+
+      const TRACE_SEGMENTS = [
+        [0, 1], [1, 2], [2, 3], [3, 4], [4, 5],
+        [5, 6], [6, 7], [7, 8], [8, 9], [9, 0],
+        [0, 10]
+      ];
+
+      const dustSprite = document.createElement("canvas");
+      dustSprite.width = 32;
+      dustSprite.height = 32;
+      const dCtx = dustSprite.getContext("2d");
+      const dGrad = dCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      dGrad.addColorStop(0, "rgba(255, 245, 250, 0.95)");
+      dGrad.addColorStop(0.35, "rgba(255, 130, 185, 0.45)");
+      dGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      dCtx.fillStyle = dGrad;
+      dCtx.fillRect(0, 0, 32, 32);
+
+      const heartAuraSprite = document.createElement("canvas");
+      heartAuraSprite.width = 256;
+      heartAuraSprite.height = 256;
+      const aCtx = heartAuraSprite.getContext("2d");
+      const aGrad = aCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      aGrad.addColorStop(0, "rgba(255, 82, 152, 0.42)");
+      aGrad.addColorStop(0.45, "rgba(255, 40, 120, 0.16)");
+      aGrad.addColorStop(1, "rgba(255, 40, 120, 0)");
+      aCtx.fillStyle = aGrad;
+      aCtx.fillRect(0, 0, 256, 256);
+
+      let W = 0, H = 0, dpr = 1;
+      let bgStars = [];
+      let shootingStars = [];
+      let starCoords = [];
+      let burstRings = [];
+      let sparkBursts = [];
+      let isMounted = false;
+      let rafId = null;
+
+      const visitedSet = new Set();
+      let activeStarIdx = -1;
+      let finaleMessageShown = false;
+
+      let phase = "explore"; // "explore" | "connecting" | "litHold" | "transitioning"
+      let connectStartTime = 0;
+      let litHoldStartTime = 0;
+      const ignitedStars = new Set();
+      let nextShootAt = performance.now() + 2600;
+
+      const starBtnEls = [];
+      MEMORIES.forEach((m, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `star-node${m.isCenter ? " is-center" : ""}`;
+        btn.setAttribute("aria-label", `Open memory star ${idx + 1}: ${m.title}`);
+        btn.innerHTML = `
+          <span class="star-pulse"></span>
+          <span class="star-core"></span>
+          <span class="star-num">${String(idx + 1).padStart(2, "0")}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (!isMounted || phase !== "explore") return;
+          spawnStarRipple(idx, false);
+          openMemory(idx);
+        });
+        skyStage.appendChild(btn);
+        starBtnEls.push(btn);
+      });
+
+      function initBgStars() {
+        bgStars = [];
+        const count = W >= 768 ? 72 : 46;
+        for (let i = 0; i < count; i++) {
+          bgStars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 3 + Math.random() * 8,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.014 + Math.random() * 0.025,
+            alpha: 0.18 + Math.random() * 0.55
+          });
+        }
+      }
+
+      function computeStarPositions() {
+        const rect = skyStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const boxW = Math.min(rect.width * 0.94, rect.height * 1.06);
+        const boxH = Math.min(rect.height * 0.90, boxW * 0.92);
+        const originX = rect.left + (rect.width - boxW) / 2;
+        const originY = rect.top + (rect.height - boxH) / 2;
+
+        starCoords = MEMORIES.map((m) => ({
+          x: originX + m.nx * boxW,
+          y: originY + m.ny * boxH
+        }));
+
+        starBtnEls.forEach((btn, i) => {
+          const localX = starCoords[i].x - rect.left;
+          const localY = starCoords[i].y - rect.top;
+          btn.style.left = `${localX.toFixed(1)}px`;
+          btn.style.top = `${localY.toFixed(1)}px`;
+        });
+      }
+
+      function resize() {
+        if (!isMounted) return;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = getOptimalDpr();
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        initBgStars();
+        computeStarPositions();
+      }
+
+      let meteorTimers = [];
+
+      function clearMeteorTimers() {
+        meteorTimers.forEach((id) => clearTimeout(id));
+        meteorTimers = [];
+      }
+
+      function spawnShootingStar(preset = null) {
+        const startX = preset ? W * preset.nx : W * (0.15 + Math.random() * 0.7);
+        const startY = preset ? H * preset.ny : H * (0.04 + Math.random() * 0.28);
+        const angle = preset ? preset.angle : ((Math.PI * 0.16) + Math.random() * 0.22);
+        const dir = preset ? preset.dir : (Math.random() < 0.5 ? 1 : -1);
+        const speed = preset ? preset.speed : (7 + Math.random() * 5);
+        shootingStars.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed * dir,
+          vy: Math.sin(angle) * speed,
+          len: preset ? preset.len : (48 + Math.random() * 44),
+          width: preset ? preset.width : 1.6,
+          decay: preset ? preset.decay : 0.022,
+          life: 1
+        });
+      }
+
+      // 10 Choreographed Meteors Streaking Behind the Connecting Heart from Varied Sky Positions
+      function launchHeartMeteorShower() {
+        clearMeteorTimers();
+        const presets = [
+          { delay: 60,   nx: 0.12, ny: 0.08, dir:  1, angle: 0.42, speed: 9.2,  len: 84,  width: 2.0, decay: 0.017 },
+          { delay: 320,  nx: 0.88, ny: 0.12, dir: -1, angle: 0.48, speed: 8.6,  len: 78,  width: 1.9, decay: 0.018 },
+          { delay: 610,  nx: 0.34, ny: 0.04, dir:  1, angle: 0.58, speed: 10.4, len: 94,  width: 2.1, decay: 0.016 },
+          { delay: 920,  nx: 0.72, ny: 0.05, dir: -1, angle: 0.54, speed: 9.5,  len: 86,  width: 1.8, decay: 0.017 },
+          { delay: 1230, nx: 0.06, ny: 0.28, dir:  1, angle: 0.34, speed: 10.8, len: 98,  width: 2.2, decay: 0.016 },
+          { delay: 1540, nx: 0.94, ny: 0.26, dir: -1, angle: 0.36, speed: 10.2, len: 92,  width: 2.0, decay: 0.017 },
+          { delay: 1860, nx: 0.22, ny: 0.14, dir:  1, angle: 0.50, speed: 9.6,  len: 88,  width: 1.9, decay: 0.017 },
+          { delay: 2180, nx: 0.80, ny: 0.16, dir: -1, angle: 0.46, speed: 9.8,  len: 90,  width: 2.0, decay: 0.017 },
+          { delay: 2520, nx: 0.46, ny: 0.03, dir:  1, angle: 0.62, speed: 11.0, len: 102, width: 2.2, decay: 0.016 },
+          { delay: 2880, nx: 0.62, ny: 0.07, dir: -1, angle: 0.56, speed: 10.5, len: 96,  width: 2.1, decay: 0.016 }
+        ];
+        presets.forEach((p) => {
+          const id = setTimeout(() => {
+            if (!isMounted) return;
+            spawnShootingStar(p);
+          }, p.delay);
+          meteorTimers.push(id);
+        });
+      }
+
+      function spawnStarRipple(idx, big = false) {
+        const pt = starCoords[idx];
+        if (!pt) return;
+        burstRings.push({
+          x: pt.x,
+          y: pt.y,
+          r: 10,
+          maxR: big ? 84 : 58,
+          alpha: big ? 0.9 : 0.75
+        });
+        if (big) {
+          for (let i = 0; i < 10; i++) {
+            const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+            const spd = 0.8 + Math.random() * 2.1;
+            sparkBursts.push({
+              x: pt.x,
+              y: pt.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              size: 7 + Math.random() * 9,
+              life: 1,
+              decay: 0.022 + Math.random() * 0.015
+            });
+          }
+        }
+      }
+
+      function igniteStarNode(idx) {
+        if (ignitedStars.has(idx)) return;
+        ignitedStars.add(idx);
+        starBtnEls[idx].classList.add("is-ignited");
+        spawnStarRipple(idx, true);
+      }
+
+      function drawGlowBeam(x1, y1, x2, y2, intensity = 1) {
+        ctx.save();
+        ctx.lineCap = "round";
+
+        ctx.strokeStyle = `rgba(255, 77, 141, ${(0.24 * intensity).toFixed(3)})`;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 130, 185, ${(0.68 * intensity).toFixed(3)})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 242, 248, ${(0.95 * intensity).toFixed(3)})`;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function startOneByOneHeartSequence() {
+        if (phase !== "explore") return;
+        phase = "connecting";
+        connectStartTime = performance.now();
+        ignitedStars.clear();
+
+        skySub.textContent = "Connecting every piece of our heart... 💗";
+        skySub.classList.add("glow-sub");
+        skyFooter.classList.add("fade-out");
+
+        starBtnEls.forEach((btn) => {
+          btn.classList.remove("is-next");
+          btn.classList.add("locked", "hide-num");
+        });
+
+        igniteStarNode(0);
+        launchHeartMeteorShower();
+      }
+
+      const SEGMENT_MS = 240;
+      const TOTAL_CONNECT_MS = TRACE_SEGMENTS.length * SEGMENT_MS;
+      const LIT_HOLD_MS = 1150;
+      let lastTime = performance.now();
+
+      function renderSky(now) {
+        if (!isMounted) return;
+        const dt = Math.min((now - lastTime) / 16.667, 2);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          s.phase += s.speed * dt;
+          const twinkle = 0.35 + 0.65 * Math.sin(s.phase);
+          ctx.globalAlpha = s.alpha * twinkle;
+          ctx.drawImage(dustSprite, s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+        }
+
+        if (phase !== "transitioning" && now > nextShootAt) {
+          spawnShootingStar();
+          nextShootAt = now + 3800 + Math.random() * 4800;
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const sh = shootingStars[i];
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.life -= (sh.decay || 0.022) * dt;
+          if (sh.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const mag = Math.hypot(sh.vx, sh.vy) || 1;
+          const tailX = sh.x - (sh.vx / mag) * sh.len;
+          const tailY = sh.y - (sh.vy / mag) * sh.len;
+
+          const g = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+          g.addColorStop(0, `rgba(255, 246, 250, ${(sh.life * 0.95).toFixed(3)})`);
+          g.addColorStop(0.42, `rgba(255, 125, 185, ${(sh.life * 0.52).toFixed(3)})`);
+          g.addColorStop(1, "rgba(255, 77, 141, 0)");
+
+          ctx.save();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = g;
+          ctx.lineWidth = sh.width || 1.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          ctx.globalAlpha = Math.min(1, sh.life * 0.95);
+          ctx.drawImage(dustSprite, sh.x - 10, sh.y - 10, 20, 20);
+          ctx.restore();
+        }
+
+        if ((phase === "connecting" || phase === "litHold" || phase === "transitioning") && starCoords.length === MEMORIES.length) {
+          const elapsed = now - connectStartTime;
+
+          if (phase === "connecting") {
+            for (let i = 0; i < TRACE_SEGMENTS.length; i++) {
+              const segStart = i * SEGMENT_MS;
+              if (elapsed < segStart) break;
+              const t = Math.min(1, (elapsed - segStart) / SEGMENT_MS);
+              const ease = 1 - Math.pow(1 - t, 2.2);
+              const [a, b] = TRACE_SEGMENTS[i];
+              const pA = starCoords[a];
+              const pB = starCoords[b];
+              const curX = pA.x + (pB.x - pA.x) * ease;
+              const curY = pA.y + (pB.y - pA.y) * ease;
+
+              drawGlowBeam(pA.x, pA.y, curX, curY, 1);
+              if (t < 1) {
+                ctx.globalAlpha = 1;
+                ctx.drawImage(dustSprite, curX - 18, curY - 18, 36, 36);
+              } else {
+                igniteStarNode(b);
+              }
+            }
+
+            if (elapsed >= TOTAL_CONNECT_MS) {
+              phase = "litHold";
+              litHoldStartTime = now;
+              skySub.textContent = "Our heart is complete 💗";
+              spawnStarRipple(10, true);
+            }
+          } else {
+            const holdElapsed = now - litHoldStartTime;
+            const pulse = 0.78 + 0.28 * Math.sin((holdElapsed / 240) * Math.PI);
+            const centerPt = starCoords[10];
+            const auraSize = Math.min(W, H) * 0.78 * (0.95 + 0.08 * pulse);
+            ctx.globalAlpha = Math.min(1, holdElapsed / 320) * 0.9;
+            ctx.drawImage(heartAuraSprite, centerPt.x - auraSize / 2, centerPt.y - auraSize / 2, auraSize, auraSize);
+
+            for (let i = 0; i < TRACE_SEGMENTS.length; i++) {
+              const [a, b] = TRACE_SEGMENTS[i];
+              drawGlowBeam(starCoords[a].x, starCoords[a].y, starCoords[b].x, starCoords[b].y, pulse);
+            }
+
+            if (phase === "litHold" && holdElapsed >= LIT_HOLD_MS) {
+              phase = "transitioning";
+              window.switchChapter("game");
+            }
+          }
+        }
+
+        for (let i = burstRings.length - 1; i >= 0; i--) {
+          const r = burstRings[i];
+          r.r += (r.maxR - r.r) * Math.min(1, 0.1 * dt);
+          r.alpha -= 0.024 * dt;
+          if (r.alpha <= 0) {
+            burstRings.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = r.alpha;
+          ctx.strokeStyle = "rgba(255, 145, 195, 0.9)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = sparkBursts.length - 1; i >= 0; i--) {
+          const sp = sparkBursts[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= Math.pow(0.95, dt);
+          sp.vy *= Math.pow(0.95, dt);
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0) {
+            sparkBursts.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = sp.life;
+          ctx.drawImage(dustSprite, sp.x - sp.size / 2, sp.y - sp.size / 2, sp.size, sp.size);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(renderSky);
+      }
+
+      function getNextUnvisitedIndex() {
+        for (let i = 0; i < MEMORIES.length; i++) {
+          if (!visitedSet.has(i)) return i;
+        }
+        return -1;
+      }
+
+      function refreshStarStates() {
+        const nextIdx = getNextUnvisitedIndex();
+        const total = MEMORIES.length;
+        const count = visitedSet.size;
+
+        starBtnEls.forEach((btn, i) => {
+          btn.classList.toggle("is-visited", visitedSet.has(i));
+          btn.classList.toggle("is-next", phase === "explore" && i === nextIdx);
+        });
+
+        progressText.textContent = `${count} / ${total} Stars Lit`;
+
+        if (count === total && phase === "explore") {
+          skySub.textContent = "All 11 memories unlocked — ready to connect our heart 💗";
+          finaleBtn.classList.add("unlocked");
+        }
+      }
+
+      const memoryModal = document.getElementById("memoryModal");
+      const modalStarLabel = document.getElementById("modalStarLabel");
+      const modalPhotoFrame = document.getElementById("modalPhotoFrame");
+      const modalImg = document.getElementById("modalImg");
+      const modalFallbackText = document.getElementById("modalFallbackText");
+      const modalNoteBox = document.getElementById("modalNoteBox");
+      const modalTitle = document.getElementById("modalTitle");
+      const typeTarget = document.getElementById("typeTarget");
+      const typeCursor = document.getElementById("typeCursor");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const modalPrevBtn = document.getElementById("modalPrevBtn");
+      const modalNextBtn = document.getElementById("modalNextBtn");
+
+      const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+        ? new Intl.Segmenter("en", { granularity: "grapheme" })
+        : null;
+
+      function splitGraphemes(str) {
+        if (segmenter) return Array.from(segmenter.segment(str), (s) => s.segment);
+        return Array.from(str);
+      }
+
+      let typeRafId = null;
+      let typingDone = true;
+      let currentFullNote = "";
+
+      function stopTypewriter(showAll = false) {
+        if (typeRafId) {
+          cancelAnimationFrame(typeRafId);
+          typeRafId = null;
+        }
+        if (showAll) {
+          typeTarget.textContent = currentFullNote;
+          typeCursor.classList.add("done");
+          typingDone = true;
+        }
+      }
+
+      function startTypewriter(text) {
+        stopTypewriter(false);
+        currentFullNote = text;
+        const chars = splitGraphemes(text);
+        typeTarget.textContent = "";
+        typeCursor.classList.remove("done");
+        typingDone = false;
+
+        let charIndex = 0;
+        let lastTick = performance.now();
+        const MS_PER_CHAR = 26;
+
+        function step(now) {
+          const elapsed = now - lastTick;
+          if (elapsed >= MS_PER_CHAR) {
+            const advance = Math.max(1, Math.floor(elapsed / MS_PER_CHAR));
+            charIndex = Math.min(chars.length, charIndex + advance);
+            typeTarget.textContent = chars.slice(0, charIndex).join("");
+            lastTick = now;
+            modalNoteBox.scrollTop = modalNoteBox.scrollHeight;
+          }
+
+          if (charIndex < chars.length) {
+            typeRafId = requestAnimationFrame(step);
+          } else {
+            typeRafId = null;
+            typingDone = true;
+            typeCursor.classList.add("done");
+          }
+        }
+
+        typeRafId = requestAnimationFrame(step);
+      }
+
+      modalNoteBox.addEventListener("click", () => {
+        if (!typingDone) stopTypewriter(true);
+      });
+
+      function loadModalImage(idx, fileName) {
+        modalPhotoFrame.classList.remove("missing");
+        modalFallbackText.innerHTML = `Add <strong>${fileName}</strong> to your repo folder`;
+
+        const primarySrc = resolvedMemorySrcMap.get(idx) || fileName;
+        let triedSub = primarySrc.startsWith("memory/");
+
+        modalImg.onerror = () => {
+          if (!triedSub) {
+            triedSub = true;
+            modalImg.src = `memory/${fileName}`;
+          } else {
+            modalPhotoFrame.classList.add("missing");
+          }
+        };
+
+        modalImg.onload = () => modalPhotoFrame.classList.remove("missing");
+        modalImg.src = primarySrc;
+      }
+
+      function openMemory(idx) {
+        activeStarIdx = idx;
+        const item = MEMORIES[idx];
+        visitedSet.add(idx);
+        refreshStarStates();
+
+        modalStarLabel.textContent = `STAR ${String(idx + 1).padStart(2, "0")} / ${MEMORIES.length}`;
+        modalTitle.textContent = item.title;
+        modalNoteBox.scrollTop = 0;
+
+        loadModalImage(idx, item.file);
+        startTypewriter(item.note);
+
+        modalPrevBtn.disabled = idx === 0;
+        if (visitedSet.size === MEMORIES.length) modalNextBtn.textContent = "Final Message 💗";
+        else if (idx === MEMORIES.length - 1) modalNextBtn.textContent = "Next Unlit Star →";
+        else modalNextBtn.textContent = "Next Star →";
+
+        memoryModal.classList.add("open");
+        memoryModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeMemory(triggerFinalIfReady = true) {
+        stopTypewriter(false);
+        memoryModal.classList.remove("open");
+        memoryModal.setAttribute("aria-hidden", "true");
+
+        if (triggerFinalIfReady && visitedSet.size === MEMORIES.length && !finaleMessageShown && phase === "explore") {
+          finaleMessageShown = true;
+          setTimeout(() => openFinaleModal(), 300);
+        }
+      }
+
+      closeModalBtn.addEventListener("click", () => closeMemory(true));
+      memoryModal.addEventListener("click", (e) => {
+        if (e.target === memoryModal) closeMemory(true);
+      });
+
+      modalPrevBtn.addEventListener("click", () => {
+        if (activeStarIdx > 0) openMemory(activeStarIdx - 1);
+      });
+
+      modalNextBtn.addEventListener("click", () => {
+        if (visitedSet.size === MEMORIES.length) {
+          finaleMessageShown = true;
+          closeMemory(false);
+          setTimeout(() => openFinaleModal(), 280);
+        } else if (activeStarIdx < MEMORIES.length - 1) {
+          openMemory(activeStarIdx + 1);
+        } else {
+          const nextUnlit = getNextUnvisitedIndex();
+          if (nextUnlit !== -1) openMemory(nextUnlit);
+          else closeMemory(true);
+        }
+      });
+
+      const finaleModal = document.getElementById("finaleModal");
+      const connectHeartBtn = document.getElementById("connectHeartBtn");
+      const backToSkyBtn = document.getElementById("backToSkyBtn");
+
+      function openFinaleModal() {
+        finaleModal.classList.add("open");
+        finaleModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeFinaleModal() {
+        finaleModal.classList.remove("open");
+        finaleModal.setAttribute("aria-hidden", "true");
+      }
+
+      connectHeartBtn.addEventListener("click", () => {
+        closeFinaleModal();
+        setTimeout(() => startOneByOneHeartSequence(), 360);
+      });
+
+      backToSkyBtn.addEventListener("click", closeFinaleModal);
+      finaleBtn.addEventListener("click", openFinaleModal);
+
+      function mount() {
+        isMounted = true;
+        phase = "explore";
+        root.classList.add("is-mounted");
+        document.title = "Our Constellation 💗";
+        warmUpcomingAssets();
+        resize();
+        refreshStarStates();
+        requestAnimationFrame(() => {
+          if (isMounted) computeStarPositions();
+        });
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(renderSky);
+      }
+
+      function unmount() {
+        isMounted = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        clearMeteorTimers();
+        stopTypewriter(false);
+        memoryModal.classList.remove("open");
+        finaleModal.classList.remove("open");
+        root.classList.remove("is-mounted");
+      }
+
+      function onKeydown(e) {
+        if (!isMounted || phase !== "explore") return;
+        if (e.key === "Escape") {
+          if (finaleModal.classList.contains("open")) closeFinaleModal();
+          else if (memoryModal.classList.contains("open")) closeMemory(true);
+        } else if (memoryModal.classList.contains("open")) {
+          if (e.key === "ArrowRight") modalNextBtn.click();
+          else if (e.key === "ArrowLeft" && activeStarIdx > 0) openMemory(activeStarIdx - 1);
+          else if (e.key === " " && !typingDone) {
+            e.preventDefault();
+            stopTypewriter(true);
+          }
+        }
+      }
+
+      function onVisibilityChange(hidden) {
+        if (!isMounted) return;
+        if (hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(renderSky);
+        }
+      }
+
+      return { mount, unmount, onResize: resize, onKeydown, onVisibilityChange };
+    })();
+
+    // =========================================================================
+    // CHAPTER MODULE 3: VELVET MATCH (game.html)
+    // =========================================================================
+    const GameModule = (function buildGameModule() {
+      const NEXT_PAGE = "last.html";
+      const root = document.getElementById("view-game");
+      const canvas = document.getElementById("fxCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      const PHOTO_PAIRS = [
+        { id: 1, src: "pu1.jpg", label: "Photo 1" },
+        { id: 2, src: "pu2.jpg", label: "Photo 2" },
+        { id: 3, src: "pu3.jpg", label: "Photo 3" },
+        { id: 4, src: "pu4.jpg", label: "Photo 4" },
+        { id: 5, src: "pu5.jpg", label: "Photo 5" },
+        { id: 6, src: "pu6.jpg", label: "Photo 6" }
+      ];
+
+      const FINAL_NOTE = {
+        title: "You Matched Every Pair 🎀",
+        body:
+          "Thank you for going through every little piece of this—from your cutest childhood memories to today, our constellation, and this little game 🥰🤍\n\nThere is just one last part left waiting for you, Vaani 💗🧿",
+        signature: "Always yours 💘"
+      };
+
+      const orbSprite = document.createElement("canvas");
+      orbSprite.width = 48;
+      orbSprite.height = 48;
+      const oCtx = orbSprite.getContext("2d");
+      const oGrad = oCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+      oGrad.addColorStop(0, "rgba(255, 240, 248, 0.95)");
+      oGrad.addColorStop(0.32, "rgba(255, 112, 172, 0.48)");
+      oGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      oCtx.fillStyle = oGrad;
+      oCtx.fillRect(0, 0, 48, 48);
+
+      let W = 0, H = 0, dpr = 1;
+      let dust = [];
+      let burstParticles = [];
+      let isMounted = false;
+      let rafId = null;
+
+      function resizeCanvas() {
+        if (!isMounted) return;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = getOptimalDpr();
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+      }
+
+      function makeDust(initial = false) {
+        const base = Math.max(8, Math.min(18, Math.min(W, H) * 0.018));
+        return {
+          x: Math.random() * W,
+          y: initial ? Math.random() * H : H + 20,
+          size: base * (0.6 + Math.random() * 1.1),
+          vy: (H * 0.00024) + Math.random() * (H * 0.00038),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.016 + Math.random() * 0.02,
+          alpha: 0.14 + Math.random() * 0.3,
+          sway: 6 + Math.random() * 10
+        };
+      }
+
+      function initDust() {
+        dust = [];
+        for (let i = 0; i < 18; i++) dust.push(makeDust(true));
+      }
+
+      function spawnMatchSparkles(el) {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        for (let i = 0; i < 12; i++) {
+          const ang = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.35;
+          const spd = 1.1 + Math.random() * 2.4;
+          burstParticles.push({
+            isHeart: i % 4 === 0,
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.4,
+            gravity: 0.025,
+            size: i % 4 === 0 ? 18 : (9 + Math.random() * 10),
+            life: 1,
+            decay: 0.02 + Math.random() * 0.012
+          });
+        }
+      }
+
+      function launchWinShower() {
+        canvas.classList.add("celebrate-mode");
+        const cx = W / 2;
+        const cy = H / 2;
+        for (let i = 0; i < 44; i++) {
+          const ang = (Math.PI * 2 * i) / 44 + (Math.random() - 0.5) * 0.25;
+          const spd = 1.8 + Math.random() * 5.2;
+          burstParticles.push({
+            isHeart: i % 2 === 0,
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.8,
+            gravity: 0.045,
+            size: i % 2 === 0 ? (22 + Math.random() * 20) : (10 + Math.random() * 14),
+            life: 1,
+            decay: 0.0065 + Math.random() * 0.0045
+          });
+        }
+      }
+
+      let lastFrame = performance.now();
+      function renderFX(now) {
+        if (!isMounted) return;
+        const dt = Math.min((now - lastFrame) / 16.667, 2);
+        lastFrame = now;
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < dust.length; i++) {
+          const p = dust[i];
+          p.y -= p.vy * dt;
+          p.phase += p.speed * dt;
+          const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+          const pulse = 0.45 + 0.55 * Math.sin(p.phase);
+
+          ctx.globalAlpha = p.alpha * pulse;
+          ctx.drawImage(orbSprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          if (p.y < -p.size) dust[i] = makeDust(false);
+        }
+
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const b = burstParticles[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vy += b.gravity * dt;
+          b.vx *= Math.pow(0.985, dt);
+          b.life -= b.decay * dt;
+
+          if (b.life <= 0) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = Math.min(1, b.life * 1.2);
+          const spr = b.isHeart ? SHARED_HEART_SPRITE : orbSprite;
+          ctx.drawImage(spr, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(renderFX);
+      }
+
+      const gridEl = document.getElementById("memoryGrid");
+      const matchCountEl = document.getElementById("matchCount");
+      const moveCountEl = document.getElementById("moveCount");
+      const gameFooter = document.getElementById("gameFooter");
+      const matchSpotlight = document.getElementById("matchSpotlight");
+      const spotlightCard = document.getElementById("spotlightCard");
+      const spotlightImg = document.getElementById("spotlightImg");
+      const finalOverlay = document.getElementById("finalOverlay");
+      const finalTitle = document.getElementById("finalTitle");
+      const finalNoteText = document.getElementById("finalNoteText");
+      const finalSign = document.getElementById("finalSign");
+      const lastPartBtn = document.getElementById("lastPartBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const exitVeil = document.getElementById("exitVeil");
+
+      finalTitle.textContent = FINAL_NOTE.title;
+      finalNoteText.textContent = FINAL_NOTE.body;
+      finalSign.textContent = FINAL_NOTE.signature;
+
+      let firstTile = null;
+      let secondTile = null;
+      let boardLocked = false;
+      let matchedPairs = 0;
+      let moves = 0;
+      let activeTimers = [];
+
+      function schedule(fn, delay) {
+        const id = setTimeout(fn, delay);
+        activeTimers.push(id);
+        return id;
+      }
+
+      function clearAllTimers() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function playMatchedPhotoSpotlight(lastClickedTile, photoSrc, onComplete) {
+        const rect = lastClickedTile.getBoundingClientRect();
+        const originX = (rect.left + rect.width / 2) - (window.innerWidth / 2);
+        const originY = (rect.top + rect.height / 2) - (window.innerHeight / 2);
+
+        spotlightImg.src = photoSrc;
+        spotlightCard.style.transition = "none";
+        spotlightCard.style.transform = `translate3d(${originX.toFixed(1)}px, ${originY.toFixed(1)}px, 0) scale(0.32)`;
+        spotlightCard.style.opacity = "0";
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            matchSpotlight.classList.add("active");
+            spotlightCard.style.transition =
+              "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease";
+            spotlightCard.style.transform = "translate3d(0, 0, 0) scale(1)";
+            spotlightCard.style.opacity = "1";
+
+            schedule(() => {
+              const curRect = lastClickedTile.getBoundingClientRect();
+              const backX = (curRect.left + curRect.width / 2) - (window.innerWidth / 2);
+              const backY = (curRect.top + curRect.height / 2) - (window.innerHeight / 2);
+
+              matchSpotlight.classList.remove("active");
+              spotlightCard.style.transition =
+                "transform 0.36s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease";
+              spotlightCard.style.transform = `translate3d(${backX.toFixed(1)}px, ${backY.toFixed(1)}px, 0) scale(0.3)`;
+              spotlightCard.style.opacity = "0";
+
+              schedule(() => {
+                if (typeof onComplete === "function") onComplete();
+              }, 370);
+            }, 1380);
+          });
+        });
+      }
+
+      function buildBoard() {
+        clearAllTimers();
+        matchSpotlight.classList.remove("active");
+        spotlightCard.style.opacity = "0";
+
+        gridEl.innerHTML = "";
+        firstTile = null;
+        secondTile = null;
+        boardLocked = false;
+        matchedPairs = 0;
+        moves = 0;
+        matchCountEl.textContent = "0";
+        moveCountEl.textContent = "0";
+        gameFooter.textContent = "Match all 6 photo pairs to unlock the next surprise ✨";
+        canvas.classList.remove("celebrate-mode");
+
+        const deck = shuffle([...PHOTO_PAIRS, ...PHOTO_PAIRS]);
+
+        deck.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tile";
+          btn.dataset.pairId = String(item.id);
+          btn.dataset.src = item.src;
+          btn.setAttribute("aria-label", `Memory card ${index + 1}`);
+
+          btn.innerHTML = `
+            <div class="tile-inner">
+              <div class="tile-face tile-back">
+                <span class="back-crest">✦</span>
+              </div>
+              <div class="tile-face tile-front">
+                <div class="photo-wrap">
+                  <img src="${item.src}" alt="${item.label}" loading="eager" decoding="async" />
+                  <div class="photo-fallback">
+                    <span>💗</span>
+                    <div>${item.src}</div>
+                  </div>
+                  <div class="match-badge">💗</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const img = btn.querySelector("img");
+          const wrap = btn.querySelector(".photo-wrap");
+          img.addEventListener("error", () => wrap.classList.add("missing"));
+
+          btn.addEventListener("click", () => handleTileTap(btn));
+          gridEl.appendChild(btn);
+        });
+      }
+
+      function handleTileTap(tile) {
+        if (boardLocked) return;
+        if (tile.classList.contains("flipped") || tile.classList.contains("matched")) return;
+
+        tile.classList.add("flipped");
+
+        if (!firstTile) {
+          firstTile = tile;
+          return;
+        }
+
+        secondTile = tile;
+        boardLocked = true;
+        moves += 1;
+        moveCountEl.textContent = String(moves);
+
+        const isMatch = firstTile.dataset.pairId === secondTile.dataset.pairId;
+
+        if (isMatch) {
+          const t1 = firstTile;
+          const t2 = secondTile;
+          const matchedSrc = t2.dataset.src;
+          matchedPairs += 1;
+          matchCountEl.textContent = String(matchedPairs);
+
+          schedule(() => {
+            t1.classList.add("matched", "just-matched");
+            t2.classList.add("matched", "just-matched");
+            spawnMatchSparkles(t1);
+            spawnMatchSparkles(t2);
+
+            schedule(() => {
+              t1.classList.remove("just-matched");
+              t2.classList.remove("just-matched");
+            }, 480);
+          }, 220);
+
+          schedule(() => {
+            playMatchedPhotoSpotlight(t2, matchedSrc, () => {
+              firstTile = null;
+              secondTile = null;
+              if (matchedPairs === PHOTO_PAIRS.length) handleWin();
+              else boardLocked = false;
+            });
+          }, 400);
+        } else {
+          const t1 = firstTile;
+          const t2 = secondTile;
+
+          schedule(() => {
+            t1.classList.add("wrong");
+            t2.classList.add("wrong");
+          }, 380);
+
+          schedule(() => {
+            t1.classList.remove("flipped", "wrong");
+            t2.classList.remove("flipped", "wrong");
+            firstTile = null;
+            secondTile = null;
+            boardLocked = false;
+          }, 820);
+        }
+      }
+
+      function handleWin() {
+        boardLocked = true;
+        gameFooter.textContent = "All pairs matched! Opening your note... 💗";
+
+        schedule(() => {
+          launchWinShower();
+          schedule(() => {
+            finalOverlay.classList.add("open");
+            finalOverlay.setAttribute("aria-hidden", "false");
+          }, 320);
+        }, 260);
+      }
+
+      lastPartBtn.addEventListener("click", () => {
+        SharedBGM.fadeOut();
+        exitVeil.classList.add("active");
+        setTimeout(() => {
+          window.location.href = NEXT_PAGE;
+        }, 650);
+      });
+
+      playAgainBtn.addEventListener("click", () => {
+        finalOverlay.classList.remove("open");
+        finalOverlay.setAttribute("aria-hidden", "true");
+        setTimeout(buildBoard, 280);
+      });
+
+      let songPrefetched = false;
+      function prefetchLastSong() {
+        if (songPrefetched) return;
+        songPrefetched = true;
+        const link = document.createElement("link");
+        link.rel = "prefetch";
+        link.href = "song.mp3";
+        link.as = "audio";
+        document.head.appendChild(link);
+      }
+
+      function mount() {
+        isMounted = true;
+        root.classList.add("is-mounted");
+        document.title = "Velvet Match · For Vaani 💗";
+        resizeCanvas();
+        initDust();
+        buildBoard();
+        prefetchLastSong();
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(renderFX);
+      }
+
+      function unmount() {
+        isMounted = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        clearAllTimers();
+        root.classList.remove("is-mounted");
+      }
+
+      function onKeydown() {}
+
+      function onVisibilityChange(hidden) {
+        if (!isMounted) return;
+        if (hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          lastFrame = performance.now();
+          rafId = requestAnimationFrame(renderFX);
+        }
+      }
+
+      return { mount, unmount, onResize: resizeCanvas, onKeydown, onVisibilityChange };
+    })();
+
+    // =========================================================================
+    // MASTER CHAPTER ROUTER (ZERO PAGE RELOAD, CONTINUOUS AUDIO, HEART CURTAIN)
+    // =========================================================================
+    const MODULES = {
+      recent: RecentModule,
+      constellation: ConstellationModule,
+      game: GameModule
+    };
+
+    let activeChapter = null;
+
+    window.switchChapter = function switchChapter(targetName) {
+      if (!MODULES[targetName] || activeChapter === targetName) return;
+
+      HeartCurtain.runTransition(() => {
+        if (activeChapter && MODULES[activeChapter]) {
+          MODULES[activeChapter].unmount();
+        }
+        activeChapter = targetName;
+        MODULES[targetName].mount();
+      });
+    };
+
+    window.addEventListener("resize", () => {
+      if (activeChapter && MODULES[activeChapter]) {
+        MODULES[activeChapter].onResize();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (activeChapter && MODULES[activeChapter]) {
+        MODULES[activeChapter].onKeydown(e);
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (activeChapter && MODULES[activeChapter] && MODULES[activeChapter].onVisibilityChange) {
+        MODULES[activeChapter].onVisibilityChange(document.hidden);
+      }
+    });
+
+    // Support direct testing via #constellation or #game hash, default to Recent
+    (function bootSuperPage() {
+      const hash = (window.location.hash || "").replace("#", "").toLowerCase();
+      const startChapter = MODULES[hash] ? hash : "recent";
+      activeChapter = startChapter;
+      MODULES[startChapter].mount();
+    })();
+  </script>
+</body>
+</html>

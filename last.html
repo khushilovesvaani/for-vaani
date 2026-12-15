@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>A Letter For Vaani 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0c0207;
+      --rose-main: #ff4d8d;
+      --rose-soft: #ff9ec2;
+      --rose-gold: #ffdce9;
+      --text-main: #fff6fa;
+      --text-muted: rgba(255, 224, 236, 0.72);
+    }
+
+    /* Consistent Responsive Scaling across Phone, Localhost Preview & Laptop */
+    html {
+      font-size: clamp(12px, 3.6vw, 38px);
+    }
+
+    @media (orientation: landscape) {
+      html {
+        font-size: clamp(11px, 1.82vh, 16px);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Deep Velvet Rose Backdrop */
+    body {
+      min-height: 100dvh;
+      position: relative;
+      background:
+        radial-gradient(circle at 20% 14%, rgba(255, 77, 141, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 82% 86%, rgba(178, 18, 86, 0.26) 0%, transparent 48%),
+        radial-gradient(circle at 50% 45%, #240715 0%, #0b0106 100%);
+    }
+
+    /* 60fps Left/Right Rising 💗 Hearts + Stardust + Wax Seal Burst Canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Smooth Entry & Exit Veils */
+    .page-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at 50% 50%, #240715 0%, #0a0106 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 0.68s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
+
+    .page-veil.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .page-veil.blocking {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .veil-text {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.48rem;
+      color: #fff4f8;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.55);
+    }
+
+    /* =====================================================================
+       STAGE 1: 3D WAX-SEALED VELVET ENVELOPE
+       ===================================================================== */
+    .envelope-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.45rem;
+      padding: max(1.2rem, env(safe-area-inset-top)) 1.2rem max(1.2rem, env(safe-area-inset-bottom));
+      transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity, transform;
+    }
+
+    .envelope-stage.fading-out {
+      opacity: 0;
+      transform: translate3d(0, 1.4rem, 0) scale(0.94);
+      pointer-events: none;
+    }
+
+    .env-eyebrow,
+    .env-heading,
+    .env-hint {
+      transition: opacity 0.28s ease, transform 0.32s ease;
+    }
+
+    .envelope-stage.is-opening .env-eyebrow,
+    .envelope-stage.is-opening .env-heading,
+    .envelope-stage.is-opening .env-hint {
+      opacity: 0;
+      transform: translate3d(0, -0.45rem, 0);
+    }
+
+    .env-eyebrow {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      text-shadow: 0 0 0.8rem rgba(255, 77, 141, 0.45);
+    }
+
+    .env-heading {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      text-align: center;
+      margin-top: -0.95rem;
+      background: linear-gradient(135deg, #ffffff 15%, #ffdce9 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .envelope-scene {
+      position: relative;
+      width: min(21rem, 86vw);
+      aspect-ratio: 1.46 / 1;
+      perspective: 70rem;
+      cursor: pointer;
+    }
+
+    .envelope-glow {
+      position: absolute;
+      inset: -1.4rem;
+      border-radius: 2rem;
+      background: radial-gradient(ellipse at center, rgba(255, 77, 141, 0.26) 0%, rgba(255, 77, 141, 0.06) 52%, transparent 74%);
+      pointer-events: none;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.15rem;
+      background: linear-gradient(160deg, #2b0819 0%, #15030c 100%);
+      border: 1px solid rgba(255, 206, 226, 0.34);
+      box-shadow:
+        0 1.6rem 3.6rem rgba(0, 0, 0, 0.75),
+        0 0 2.2rem rgba(255, 77, 141, 0.18),
+        inset 0 1px 0 rgba(255, 236, 245, 0.3);
+      overflow: visible;
+    }
+
+    .env-letter-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 10%;
+      bottom: 12%;
+      border-radius: 0.78rem;
+      background: linear-gradient(165deg, #fff7fa 0%, #fde9f2 58%, #f9dce9 100%);
+      border: 1px solid rgba(255, 214, 232, 0.95);
+      box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 1rem;
+      z-index: 2;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .peek-tag {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.56rem;
+      letter-spacing: 0.24em;
+      color: #a12056;
+    }
+
+    .peek-line {
+      width: 68%;
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(161, 32, 86, 0.22);
+    }
+
+    .peek-line.short {
+      width: 44%;
+    }
+
+    .envelope-scene.opening .env-letter-peek {
+      transform: translate3d(0, -48%, 0);
+    }
+
+    .env-pocket-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-flap-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 4;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .envelope-scene.opening .env-flap-wrap {
+      transform: rotateX(176deg);
+      z-index: 1;
+    }
+
+    .env-flap-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0.45rem 0.9rem rgba(0, 0, 0, 0.45));
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate3d(-50%, -50%, 0);
+      width: 3.7rem;
+      height: 3.7rem;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 224, 238, 0.72);
+      background: radial-gradient(circle at 32% 28%, #ff8ab8 0%, #e02268 48%, #8f0c3e 100%);
+      box-shadow:
+        0 0.55rem 1.4rem rgba(0, 0, 0, 0.65),
+        0 0 1.6rem rgba(255, 77, 141, 0.65),
+        inset 0 2px 4px rgba(255, 230, 240, 0.55),
+        inset 0 -3px 6px rgba(80, 5, 32, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      z-index: 6;
+      touch-action: manipulation;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      will-change: transform, opacity;
+      animation: sealBreath 2.4s ease-in-out infinite;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 0.32rem;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 224, 238, 0.48);
+      pointer-events: none;
+    }
+
+    .wax-seal::after {
+      content: "";
+      position: absolute;
+      inset: -1.5rem;
+      border-radius: 50%;
+    }
+
+    .wax-seal span {
+      font-size: 1.55rem;
+      filter: drop-shadow(0 2px 6px rgba(70, 5, 28, 0.55));
+    }
+
+    .wax-seal:active {
+      transform: translate3d(-50%, -50%, 0) scale(0.92);
+    }
+
+    .envelope-scene.opening .wax-seal {
+      animation: none;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale(1.38);
+      pointer-events: none;
+    }
+
+    @keyframes sealBreath {
+      0%, 100% {
+        box-shadow:
+          0 0.55rem 1.4rem rgba(0, 0, 0, 0.65),
+          0 0 1.4rem rgba(255, 77, 141, 0.55),
+          inset 0 2px 4px rgba(255, 230, 240, 0.55);
+      }
+      50% {
+        box-shadow:
+          0 0.55rem 1.5rem rgba(0, 0, 0, 0.65),
+          0 0 2.3rem rgba(255, 77, 141, 0.92),
+          inset 0 2px 5px rgba(255, 236, 244, 0.65);
+      }
+    }
+
+    .env-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* =====================================================================
+       STAGE 2: SCROLLABLE LIGHT-PINKISH LETTER + HEARTBEAT WAVEFORM PLAYER
+       ===================================================================== */
+    .letter-view {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.72rem;
+      padding: max(0.9rem, env(safe-area-inset-top)) 0.95rem max(0.9rem, env(safe-area-inset-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 1.8rem, 0) scale(0.97);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .letter-view.revealed {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Soft Blush-White / Light Pinkish Stationery Card */
+    .letter-paper {
+      position: relative;
+      width: min(23.2rem, 89vw);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 1.55rem;
+      background:
+        radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.92) 0%, transparent 45%),
+        radial-gradient(circle at 86% 92%, rgba(255, 168, 206, 0.35) 0%, transparent 52%),
+        linear-gradient(165deg, #fff7fa 0%, #fde9f2 56%, #f8dbe8 100%);
+      border: 1.5px solid rgba(255, 224, 238, 0.96);
+      box-shadow:
+        0 1.5rem 3.8rem rgba(0, 0, 0, 0.74),
+        0 0 2.6rem rgba(255, 77, 141, 0.24),
+        inset 0 1px 0 #ffffff;
+      overflow: hidden;
+    }
+
+    .letter-paper::before {
+      content: "";
+      position: absolute;
+      inset: 0.48rem;
+      border-radius: 1.18rem;
+      border: 1px solid rgba(176, 40, 96, 0.16);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Smooth Scroll Container Built for Full Letter */
+    .letter-scroll {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      scroll-behavior: smooth;
+      padding: 1.55rem 1.38rem 2.1rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(176, 40, 96, 0.35) transparent;
+      z-index: 1;
+    }
+
+    .letter-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(176, 40, 96, 0.36);
+      border-radius: 99px;
+    }
+
+    /* Subtle Bottom Blush Gradient + Scroll Cue (Auto-Hides at End of Letter) */
+    .scroll-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3.6rem;
+      background: linear-gradient(180deg, rgba(248, 219, 232, 0) 0%, rgba(248, 219, 232, 0.94) 80%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 0.65rem;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .scroll-fade.show {
+      opacity: 1;
+    }
+
+    .scroll-cue-pill {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8f1d50;
+      background: rgba(255, 248, 251, 0.88);
+      border: 1px solid rgba(176, 40, 96, 0.22);
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      box-shadow: 0 0.2rem 0.7rem rgba(140, 20, 72, 0.12);
+    }
+
+    .letter-ornament {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.32em;
+      padding-left: 0.32em;
+      color: #a82860;
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 0.48rem;
+    }
+
+    .letter-heading {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.58rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.24;
+      margin-bottom: 1.12rem;
+      background: linear-gradient(135deg, #430a24 10%, #9b1d54 55%, #4d0d2b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .letter-body {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 0.99rem;
+      line-height: 1.84;
+      color: #3a1023;
+      white-space: pre-line;
+      text-align: left;
+      letter-spacing: 0.01em;
+      overflow-wrap: break-word;
+      user-select: text;
+    }
+
+    .letter-sign-block {
+      margin-top: 1.55rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(176, 40, 96, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.18rem;
+    }
+
+    .sign-label {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 0.88rem;
+      color: #7c3556;
+    }
+
+    .sign-name {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.26rem;
+      font-weight: 600;
+      color: #9e1b54;
+    }
+
+    /* End-of-Letter CTA Redirecting to preview.html */
+    .letter-footer-actions {
+      margin-top: 1.65rem;
+      padding-bottom: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.48rem;
+    }
+
+    .preview-cta-btn {
+      width: 100%;
+      max-width: 17.5rem;
+      min-height: 2.85rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 224, 238, 0.85);
+      background: linear-gradient(135deg, #d81b60 0%, #ff4d8d 55%, #b81553 100%);
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.48rem;
+      cursor: pointer;
+      box-shadow:
+        0 0.55rem 1.45rem rgba(196, 24, 92, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      transition: transform 0.16s ease, box-shadow 0.25s ease;
+    }
+
+    .preview-cta-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (hover: hover) {
+      .preview-cta-btn:hover {
+        box-shadow:
+          0 0.68rem 1.85rem rgba(216, 27, 96, 0.52),
+          inset 0 1px 0 rgba(255, 255, 255, 0.46);
+      }
+    }
+
+    .preview-cta-sub {
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: #843659;
+      letter-spacing: 0.02em;
+    }
+
+    /* =====================================================================
+       DOCKED MINI VINYL + HEARTBEAT WAVEFORM SCRUBBER
+       ===================================================================== */
+    .vinyl-dock {
+      width: min(23.2rem, 89vw);
+      border-radius: 1.35rem;
+      padding: 0.65rem 0.8rem 0.58rem;
+      background: linear-gradient(155deg, rgba(255, 224, 236, 0.11), rgba(20, 3, 12, 0.92));
+      border: 1px solid rgba(255, 202, 224, 0.3);
+      box-shadow:
+        0 0.9rem 2.4rem rgba(0, 0, 0, 0.68),
+        0 0 1.4rem rgba(255, 77, 141, 0.18),
+        inset 0 1px 0 rgba(255, 240, 246, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .vinyl-disc-wrap {
+      position: relative;
+      width: 3rem;
+      height: 3rem;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #19040e 0%, #19040e 9%, #ff6aa2 10%, #ff9ec4 24%, #200612 26%, #100208 42%, #240815 44%, #0e0207 62%, #240815 64%, #0b0106 84%, #ffd6e6 96%, #ff5c98 100%);
+      box-shadow:
+        0 0.25rem 0.9rem rgba(0, 0, 0, 0.65),
+        0 0 0.9rem rgba(255, 77, 141, 0.35);
+      position: relative;
+      animation: spinVinyl 5.2s linear infinite;
+      animation-play-state: paused;
+      will-change: transform;
+    }
+
+    .vinyl-disc.spinning {
+      animation-play-state: running;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        transparent 0deg,
+        rgba(255, 232, 242, 0.18) 38deg,
+        transparent 75deg,
+        transparent 180deg,
+        rgba(255, 232, 242, 0.15) 218deg,
+        transparent 255deg
+      );
+      pointer-events: none;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .vinyl-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .track-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #fff6fa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0 0.6rem rgba(255, 77, 141, 0.45);
+    }
+
+    .track-sub {
+      font-size: 0.62rem;
+      color: var(--rose-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.05rem;
+    }
+
+    .wave-scrubber {
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+      touch-action: none;
+      padding: 0.08rem 0 0.04rem;
+    }
+
+    .wave-scrubber::before {
+      content: "";
+      position: absolute;
+      inset: -0.45rem -0.2rem -0.55rem;
+    }
+
+    #waveCanvas {
+      display: block;
+      width: 100%;
+      height: 1.25rem;
+      pointer-events: none;
+    }
+
+    .scrub-rail {
+      position: relative;
+      width: 100%;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 214, 232, 0.24);
+      margin-top: 0.24rem;
+      pointer-events: none;
+    }
+
+    .scrub-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff6ea8, #ffffff);
+      box-shadow: 0 0 0.5rem rgba(255, 130, 185, 0.75);
+    }
+
+    .scrub-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 0.62rem;
+      height: 0.62rem;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow:
+        0 0 0.55rem rgba(255, 255, 255, 0.95),
+        0 0 0.9rem rgba(255, 77, 141, 0.85);
+      transform: translate3d(-50%, -50%, 0);
+      will-change: left;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.24rem;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255, 224, 238, 0.76);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .play-btn {
+      position: relative;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid #ffe0ec;
+      background: linear-gradient(135deg, #ff4d8d, #d81b60);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 0.3rem 1rem rgba(255, 77, 141, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .play-btn::before {
+      content: "";
+      position: absolute;
+      inset: -0.45rem;
+      border-radius: 50%;
+    }
+
+    .play-btn:active {
+      transform: scale(0.91);
+    }
+
+    .play-btn svg {
+      width: 1.02rem;
+      height: 1.02rem;
+      fill: currentColor;
+    }
+
+    @media (orientation: landscape) and (min-width: 700px) {
+      .letter-paper,
+      .vinyl-dock {
+        width: min(35rem, 80vw);
+      }
+      .letter-scroll {
+        padding: 1.85rem 2.25rem 2.2rem;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
+  <link rel="prefetch" href="preview.html" as="document">
+</head>
+<body>
+
+  <canvas id="fxCanvas"></canvas>
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <!-- Smooth Entry / Exit Veil -->
+  <div class="page-veil" id="pageVeil">
+    <div class="veil-text" id="veilText">Taking you to the final part... 💗</div>
+  </div>
+
+  <!-- STAGE 1: 3D WAX-SEALED VELVET ENVELOPE -->
+  <section class="envelope-stage" id="envelopeStage">
+    <div class="env-eyebrow">THE FINAL CHAPTER</div>
+    <h1 class="env-heading">A Letter For Vaani</h1>
+
+    <div class="envelope-scene" id="envelopeScene" role="button" tabindex="0" aria-label="Open wax-sealed letter and play song">
+      <div class="envelope-glow" aria-hidden="true"></div>
+
+      <div class="envelope-body">
+        <div class="env-letter-peek" aria-hidden="true">
+          <div class="peek-tag">FOR MY VAANI 💗</div>
+          <div class="peek-line"></div>
+          <div class="peek-line short"></div>
+        </div>
+
+        <svg class="env-pocket-svg" viewBox="0 0 300 205" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="pocketLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#350b20" />
+              <stop offset="100%" stop-color="#1d0411" />
+            </linearGradient>
+            <linearGradient id="pocketRight" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#31091d" />
+              <stop offset="100%" stop-color="#19030e" />
+            </linearGradient>
+            <linearGradient id="pocketBottom" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3f0d26" />
+              <stop offset="100%" stop-color="#1f0512" />
+            </linearGradient>
+          </defs>
+          <polygon points="0,0 150,112 0,205" fill="url(#pocketLeft)" />
+          <polygon points="300,0 150,112 300,205" fill="url(#pocketRight)" />
+          <polygon points="0,205 150,100 300,205" fill="url(#pocketBottom)" />
+          <polyline points="0,0 150,112 300,0" fill="none" stroke="rgba(255,208,228,0.2)" stroke-width="1.2" />
+          <polyline points="0,205 150,100 300,205" fill="none" stroke="rgba(255,214,232,0.34)" stroke-width="1.3" />
+        </svg>
+
+        <div class="env-flap-wrap">
+          <svg class="env-flap-svg" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#48102c" />
+                <stop offset="100%" stop-color="#270616" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 300,0 150,114" fill="url(#flapGrad)" stroke="rgba(255,214,232,0.42)" stroke-width="1.4" />
+          </svg>
+        </div>
+
+        <button type="button" class="wax-seal" id="waxSealBtn" aria-label="Tap wax seal to open letter">
+          <span>💗</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="env-hint">Tap the wax seal to open &amp; listen 🎀</div>
+  </section>
+
+  <!-- STAGE 2: SCROLLABLE LIGHT-PINKISH LETTER + HEARTBEAT WAVEFORM PLAYER -->
+  <main class="letter-view" id="letterView" aria-hidden="true">
+    <article class="letter-paper">
+      <div class="letter-scroll" id="letterScroll">
+        <div class="letter-ornament" id="letterEyebrow"></div>
+        <h2 class="letter-heading" id="letterHeading"></h2>
+
+        <p class="letter-body" id="letterBody"></p>
+
+        <div class="letter-sign-block">
+          <span class="sign-label" id="signLabel"></span>
+          <span class="sign-name" id="signName"></span>
+        </div>
+
+        <!-- Redirects to preview.html at the Very End of the Scrollable Letter -->
+        <div class="letter-footer-actions">
+          <button type="button" class="preview-cta-btn" id="previewBtn">
+            <span>Watch Our 53s Preview ✨</span>
+            <span>→</span>
+          </button>
+          <span class="preview-cta-sub">Relive our whole journey from start to finish 💗</span>
+        </div>
+      </div>
+
+      <!-- Auto-Hiding Bottom Scroll Cue -->
+      <div class="scroll-fade" id="scrollFade" aria-hidden="true">
+        <span class="scroll-cue-pill">Scroll to read ↓</span>
+      </div>
+    </article>
+
+    <!-- Docked Mini Vinyl + Heartbeat Waveform Player -->
+    <section class="vinyl-dock" aria-label="Music player">
+      <div class="vinyl-disc-wrap" aria-hidden="true">
+        <div class="vinyl-disc" id="vinylDisc"></div>
+      </div>
+
+      <div class="vinyl-meta">
+        <div class="track-title" id="trackTitle"></div>
+        <div class="track-sub" id="trackSub"></div>
+
+        <div class="wave-scrubber" id="waveScrubber" role="slider" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <canvas id="waveCanvas"></canvas>
+          <div class="scrub-rail">
+            <div class="scrub-fill" id="scrubFill"></div>
+            <div class="scrub-thumb" id="scrubThumb"></div>
+          </div>
+          <div class="time-row">
+            <span id="timeCur">00:00</span>
+            <span id="timeTotal">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="play-btn" id="playPauseBtn" aria-label="Play or pause song">
+        <svg id="playIcon" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20"></polygon></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4.5" height="16" rx="1"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect></svg>
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const NEXT_PAGE = "preview.html";
+
+    // =========================================================================
+    // AUDIO & LETTER CONFIGURATION
+    // =========================================================================
+    const CONFIG = {
+      audioFile: "song.mp3",
+      // If using the full uncropped MP3, set clipStart: 70, clipEnd: 172 (1:10 to 2:52 peak)
+      // If you already trimmed song.mp3, leave both at 0.
+      clipStart: 70, // Starts at 1:10 (1 minute 10 seconds) and plays to end, looping from 1:10
+      clipEnd: 0,
+
+      songTitle: "SONG FOR MY PERFECT",
+      songSubtitle: "Playing just for you, Vaani 💗",
+      eyebrow: "FOR MY VAANI · ALWAYS",
+      heading: "One Last Thing From My Heart",
+      paragraph: `Vaani, ever since you came into my life, everything has become so much more special 💗💌 I honestly can't explain how much happiness you've brought into my world. When I received your very first message, I don't know why, but somewhere in my heart I already felt that you were the one who would become so special to me 🫀🤍
+
+Before you came into my life, everything felt so different. Ever since you've been here, you've brought so much happiness, peace, and stability into my world 💟💜 Whenever we talk on a call, you make all my stress disappear. No matter how stressful my day has been, talking to you makes everything feel better. Your voice, your words, and every little thing about you bring me so much comfort—you make me feel at peace in a way I can't even explain 🥰💕
+
+I still remember the day I met you for the very first time. That day was honestly one of the most special days of my entire life 💘 And yes, I was late that day—I still can't believe how stupid I was 🤭 You know, I even told my sister about you that day, and she was so happy for me 🎀 Everything about that day felt so beautiful and special. I experienced so many emotions that I honestly can't put into words 💞
+
+And the second time we met was equally special. You looked incredibly cute 😍, and I still remember those moments so clearly—I wish I could go back and relive those beautiful times 💗 And then, the very next day, I had to leave for Pune. It felt so bad because we had just met, and right after spending such cute moments together, we had to be away from each other again. I honestly got a little emotional because I didn't want to leave youuuuuuuuuu 🫀🤍
+
+But you know what, Vaaniiiiiii? These are some of the BEST days and most beautiful memories of my life, and I'll cherish them forever 🧿💞 No matter how much time passes, I'll never forget these moments—they will always remain close to my heart 🫀 I'm genuinely so thankful for everything. I even thank God for bringing you into my life. I feel so lucky and blessed to have you 🤍💟 I know there are so many little things that brought us together, and I'm grateful for every single one of them 💕
+
+And Vaaaniiiiiii, I want you to know that I love you so, so much 💘😘 I love you today, I'll love you tomorrow, and I'll keep loving you for as long as I'm here. I want to keep making beautiful memories with you, keep caring for you, and keep giving you all the happiness you deserve 🎀💜
+
+Thank you for coming into my life and making it so special. You have no idea how much you mean to me 💌💗 I LOVE YOU SO MUCH, VAAAAAAHHHNIIIIII JAINNNNNNNNNNN! 😘💘 And I hope we keep creating countless beautiful memories together, my cutie 🥰🧿🎀`,
+      signLabel: "Forever yours,",
+      signName: "Always 💗"
+    };
+
+    document.getElementById("letterEyebrow").textContent = CONFIG.eyebrow;
+    document.getElementById("letterHeading").textContent = CONFIG.heading;
+    document.getElementById("letterBody").textContent = CONFIG.paragraph;
+    document.getElementById("signLabel").textContent = CONFIG.signLabel;
+    document.getElementById("signName").textContent = CONFIG.signName;
+    document.getElementById("trackTitle").textContent = CONFIG.songTitle;
+    document.getElementById("trackSub").textContent = CONFIG.songSubtitle;
+
+    const bgAudio = document.getElementById("bgAudio");
+    bgAudio.src = CONFIG.audioFile;
+
+    // =========================================================================
+    // 1. 60FPS CANVAS: SIDE-SPAWNING RISING 💗 HEARTS + STARDUST + SEAL BURST
+    // =========================================================================
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    const orbSprite = document.createElement("canvas");
+    orbSprite.width = 48;
+    orbSprite.height = 48;
+    const oCtx = orbSprite.getContext("2d");
+    const oGrad = oCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+    oGrad.addColorStop(0, "rgba(255, 240, 248, 0.95)");
+    oGrad.addColorStop(0.32, "rgba(255, 112, 172, 0.45)");
+    oGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    oCtx.fillStyle = oGrad;
+    oCtx.fillRect(0, 0, 48, 48);
+
+    const heartSprite = document.createElement("canvas");
+    heartSprite.width = 128;
+    heartSprite.height = 128;
+    const hCtx = heartSprite.getContext("2d");
+    hCtx.textAlign = "center";
+    hCtx.textBaseline = "middle";
+    hCtx.font = "96px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+    hCtx.fillText("💗", 64, 70);
+
+    let W = 0, H = 0, dpr = 1;
+    let dust = [];
+    let sideHearts = [];
+    let bursts = [];
+
+    // Waveform Canvas Setup
+    const waveCanvas = document.getElementById("waveCanvas");
+    const wCtx = waveCanvas.getContext("2d", { alpha: true });
+    let waveW = 0, waveH = 0;
+
+    const WAVE_BARS = [
+      0.24, 0.42, 0.68, 0.92, 0.56, 0.30, 0.22, 0.48, 0.80, 0.98, 0.62,
+      0.34, 0.20, 0.38, 0.64, 0.86, 0.54, 0.28, 0.18, 0.46, 0.76, 0.95,
+      0.60, 0.36, 0.24, 0.52, 0.84, 0.96, 0.66, 0.40, 0.22, 0.44, 0.72,
+      0.90, 0.58, 0.32, 0.20, 0.50, 0.82, 0.94, 0.62, 0.36, 0.48, 0.74
+    ];
+
+    let playProgress = 0;
+    let isPlaying = false;
+
+    function resizeWaveCanvas() {
+      const rect = waveCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      waveW = rect.width;
+      waveH = rect.height;
+      const wdpr = (window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768 ? Math.max(1.5, Math.min(window.devicePixelRatio || 1, 2)) : Math.min(window.devicePixelRatio || 1, 2));
+      waveCanvas.width = Math.floor(waveW * wdpr);
+      waveCanvas.height = Math.floor(waveH * wdpr);
+      wCtx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
+      wCtx.imageSmoothingEnabled = true;
+      wCtx.imageSmoothingQuality = "high";
+    }
+
+    function drawHeartbeatWaveform(now) {
+      if (!waveW || !waveH) return;
+      wCtx.clearRect(0, 0, waveW, waveH);
+
+      const count = WAVE_BARS.length;
+      const step = waveW / count;
+      const barW = Math.max(1.5, Math.min(2.4, step * 0.42));
+      const tSec = now * 0.0052;
+
+      for (let i = 0; i < count; i++) {
+        const normPos = (i + 0.5) / count;
+        const isPast = normPos <= playProgress;
+        let hFactor = WAVE_BARS[i];
+
+        if (isPlaying) {
+          const nearHead = Math.exp(-Math.pow((normPos - playProgress) * 14, 2));
+          const waveRipple = 0.86 + 0.22 * Math.sin(tSec * 2.4 - i * 0.45);
+          hFactor = Math.min(1, hFactor * (isPast ? waveRipple : 0.95) + nearHead * 0.24);
+        }
+
+        const barH = Math.max(3, hFactor * (waveH - 2));
+        const x = i * step + (step - barW) / 2;
+        const y = waveH - barH;
+
+        wCtx.fillStyle = isPast ? "rgba(255, 224, 238, 0.95)" : "rgba(255, 198, 222, 0.34)";
+
+        wCtx.beginPath();
+        if (wCtx.roundRect) {
+          wCtx.roundRect(x, y, barW, barH, barW / 2);
+        } else {
+          wCtx.rect(x, y, barW, barH);
+        }
+        wCtx.fill();
+      }
+    }
+
+    function createSideHeart(side, initialLoad = false) {
+      const isWide = W >= 700;
+      const minEdge = isWide ? 0.035 : 0.022;
+      const maxEdge = isWide ? 0.145 : 0.068;
+      const offsetRatio = minEdge + Math.random() * (maxEdge - minEdge);
+      const x = side === "left" ? W * offsetRatio : W * (1 - offsetRatio);
+
+      const baseSize = isWide
+        ? Math.max(24, Math.min(44, Math.min(W, H) * 0.05))
+        : Math.max(18, Math.min(30, W * 0.062));
+      const size = baseSize * (0.76 + Math.random() * 0.46);
+
+      return {
+        side,
+        x,
+        y: initialLoad ? Math.random() * (H + size * 2) - size : H + size + Math.random() * 42,
+        vy: (H * 0.00085) + Math.random() * (H * 0.00095),
+        size,
+        alpha: 0.45 + Math.random() * 0.42,
+        phase: Math.random() * Math.PI * 2,
+        sway: isWide ? (8 + Math.random() * 10) : (4 + Math.random() * 5),
+        rot: (Math.random() - 0.5) * 0.34
+      };
+    }
+
+    function initSideHearts() {
+      sideHearts = [];
+      const perSide = W >= 700 ? 10 : 8;
+      for (let i = 0; i < perSide; i++) {
+        sideHearts.push(createSideHeart("left", true));
+        sideHearts.push(createSideHeart("right", true));
+      }
+    }
+
+    function makeDust(initial = false) {
+      const base = Math.max(7, Math.min(18, Math.min(W, H) * 0.018));
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * H : H + 20,
+        size: base * (0.6 + Math.random() * 1.1),
+        vy: (H * 0.00022) + Math.random() * (H * 0.00036),
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.014 + Math.random() * 0.02,
+        alpha: 0.12 + Math.random() * 0.24,
+        sway: 6 + Math.random() * 10
+      };
+    }
+
+    function initDust() {
+      dust = [];
+      for (let i = 0; i < 14; i++) dust.push(makeDust(true));
+    }
+
+    function spawnSealBurst(cx, cy) {
+      for (let i = 0; i < 30; i++) {
+        const ang = (Math.PI * 2 * i) / 30 + (Math.random() - 0.5) * 0.3;
+        const spd = 1.4 + Math.random() * 4.2;
+        bursts.push({
+          isHeart: i % 3 === 0,
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.1,
+          gravity: 0.036,
+          size: i % 3 === 0 ? (18 + Math.random() * 14) : (9 + Math.random() * 12),
+          life: 1,
+          decay: 0.011 + Math.random() * 0.008
+        });
+      }
+    }
+
+    let lastFrame = performance.now();
+    let rafId = null;
+    function renderAll(now) {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+      const dt = Math.min((now - lastFrame) / 16.667, 2);
+      lastFrame = now;
+
+      ctx.clearRect(0, 0, W, H);
+
+      for (let i = 0; i < dust.length; i++) {
+        const p = dust[i];
+        p.y -= p.vy * dt;
+        p.phase += p.speed * dt;
+        const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+        const pulse = 0.45 + 0.55 * Math.sin(p.phase);
+
+        ctx.globalAlpha = p.alpha * pulse;
+        ctx.drawImage(orbSprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+
+        if (p.y < -p.size) dust[i] = makeDust(false);
+      }
+
+      for (let i = 0; i < sideHearts.length; i++) {
+        const h = sideHearts[i];
+        h.y -= h.vy * dt;
+        h.phase += 0.025 * dt;
+        const drawX = h.x + Math.sin(h.phase) * h.sway;
+
+        let edgeFade = 1;
+        if (h.y > H - 45) edgeFade = Math.max(0, (H + h.size - h.y) / (h.size + 45));
+        else if (h.y < 80) edgeFade = Math.max(0, (h.y + h.size) / (h.size + 80));
+
+        ctx.save();
+        ctx.globalAlpha = h.alpha * edgeFade;
+        ctx.translate(drawX, h.y);
+        ctx.rotate(h.rot);
+        ctx.drawImage(heartSprite, -h.size / 2, -h.size / 2, h.size, h.size);
+        ctx.restore();
+
+        if (h.y < -h.size) {
+          sideHearts[i] = createSideHeart(h.side, false);
+        }
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vy += b.gravity * dt;
+        b.vx *= Math.pow(0.98, dt);
+        b.life -= b.decay * dt;
+
+        if (b.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = Math.min(1, b.life * 1.25);
+        const spr = b.isHeart ? heartSprite : orbSprite;
+        ctx.drawImage(spr, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+      }
+
+      drawHeartbeatWaveform(now);
+
+      rafId = requestAnimationFrame(renderAll);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      } else if (!rafId) {
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(renderAll);
+      }
+    });
+
+    // =========================================================================
+    // 2. WAX SEAL UNLOCK + SCROLL CUE + AUDIO + REDIRECT TO preview.html
+    // =========================================================================
+    const pageVeil = document.getElementById("pageVeil");
+    const veilText = document.getElementById("veilText");
+    const envelopeStage = document.getElementById("envelopeStage");
+    const envelopeScene = document.getElementById("envelopeScene");
+    const waxSealBtn = document.getElementById("waxSealBtn");
+    const letterView = document.getElementById("letterView");
+    const letterScroll = document.getElementById("letterScroll");
+    const scrollFade = document.getElementById("scrollFade");
+
+    const vinylDisc = document.getElementById("vinylDisc");
+    const trackSub = document.getElementById("trackSub");
+    const waveScrubber = document.getElementById("waveScrubber");
+    const scrubFill = document.getElementById("scrubFill");
+    const scrubThumb = document.getElementById("scrubThumb");
+    const timeCur = document.getElementById("timeCur");
+    const timeTotal = document.getElementById("timeTotal");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const previewBtn = document.getElementById("previewBtn");
+
+    let envelopeOpened = false;
+    let audioMissing = false;
+    let isLeaving = false;
+
+    function updateScrollHint() {
+      const remaining = letterScroll.scrollHeight - letterScroll.scrollTop - letterScroll.clientHeight;
+      scrollFade.classList.toggle("show", remaining > 28);
+    }
+
+    letterScroll.addEventListener("scroll", updateScrollHint, { passive: true });
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = (window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768 ? Math.max(1.5, Math.min(window.devicePixelRatio || 1, 2)) : Math.min(window.devicePixelRatio || 1, 2));
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      initSideHearts();
+      resizeWaveCanvas();
+      updateScrollHint();
+    }
+
+    resize();
+    initDust();
+    window.addEventListener("resize", resize);
+    rafId = requestAnimationFrame(renderAll);
+
+    function getClipBounds() {
+      const dur = isFinite(bgAudio.duration) ? bgAudio.duration : 0;
+      const start = Math.max(0, CONFIG.clipStart || 0);
+      const end = CONFIG.clipEnd > start && (dur === 0 || CONFIG.clipEnd <= dur)
+        ? CONFIG.clipEnd
+        : dur;
+      return { start, end, length: Math.max(0, end - start) };
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function setVisualProgress(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      playProgress = clamped;
+      const pct = (clamped * 100).toFixed(2);
+      scrubFill.style.width = `${pct}%`;
+      scrubThumb.style.left = `${pct}%`;
+      waveScrubber.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+    }
+
+    function syncPlayerUI(playing) {
+      isPlaying = playing;
+      vinylDisc.classList.toggle("spinning", playing);
+      playIcon.style.display = playing ? "none" : "block";
+      pauseIcon.style.display = playing ? "block" : "none";
+    }
+
+    function fadeInAudio() {
+      try {
+        bgAudio.volume = 0.05;
+        const start = performance.now();
+        function ramp(now) {
+          const t = Math.min(1, (now - start) / 1100);
+          bgAudio.volume = 0.05 + 0.95 * t;
+          if (t < 1 && !bgAudio.paused && !isLeaving) requestAnimationFrame(ramp);
+        }
+        requestAnimationFrame(ramp);
+      } catch (_) {}
+    }
+
+    function fadeOutAudio() {
+      try {
+        if (bgAudio.paused) return;
+        const startVol = bgAudio.volume;
+        const start = performance.now();
+        function ramp(now) {
+          const t = Math.min(1, (now - start) / 550);
+          bgAudio.volume = Math.max(0, startVol * (1 - t));
+          if (t < 1) requestAnimationFrame(ramp);
+          else bgAudio.pause();
+        }
+        requestAnimationFrame(ramp);
+      } catch (_) {}
+    }
+
+    function enforceStartOffset() {
+      const { start } = getClipBounds();
+      if (start > 0 && isFinite(bgAudio.duration) && bgAudio.duration > start && bgAudio.currentTime < start - 0.5) {
+        try { bgAudio.currentTime = start; } catch (_) {}
+      }
+    }
+
+    function startAudioDirect() {
+      if (audioMissing) return;
+      enforceStartOffset();
+      bgAudio.volume = 0.05;
+      const playPromise = bgAudio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            enforceStartOffset();
+            fadeInAudio();
+            syncPlayerUI(true);
+          })
+          .catch(() => {
+            syncPlayerUI(false);
+          });
+      }
+    }
+
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+
+      startAudioDirect();
+
+      const sealRect = waxSealBtn.getBoundingClientRect();
+      spawnSealBurst(sealRect.left + sealRect.width / 2, sealRect.top + sealRect.height / 2);
+
+      envelopeStage.classList.add("is-opening");
+      envelopeScene.classList.add("opening");
+
+      setTimeout(() => {
+        envelopeStage.classList.add("fading-out");
+        letterView.classList.add("revealed");
+        letterView.setAttribute("aria-hidden", "false");
+        requestAnimationFrame(() => {
+          resizeWaveCanvas();
+          updateScrollHint();
+        });
+        setTimeout(() => {
+          envelopeStage.style.display = "none";
+          updateScrollHint();
+          // Quietly warm-cache q1–q10.jpg in background while she reads so preview.html is instant
+          let qIdx = 1;
+          function warmNextPreviewPhoto() {
+            if (qIdx > 10 || isLeaving) return;
+            const im = new Image();
+            im.decoding = "async";
+            im.onload = im.onerror = () => setTimeout(warmNextPreviewPhoto, 140);
+            im.src = `q${qIdx++}.jpg`;
+          }
+          setTimeout(warmNextPreviewPhoto, 900);
+        }, 620);
+      }, 680);
+    }
+
+    envelopeScene.addEventListener("click", openEnvelope);
+    envelopeScene.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    // Audio Events
+    bgAudio.addEventListener("play", () => { enforceStartOffset(); syncPlayerUI(true); });
+    bgAudio.addEventListener("playing", enforceStartOffset);
+    bgAudio.addEventListener("pause", () => syncPlayerUI(false));
+
+    bgAudio.addEventListener("loadedmetadata", () => {
+      const { start, length } = getClipBounds();
+      if (start > 0 && bgAudio.currentTime < start) {
+        try { bgAudio.currentTime = start; } catch (_) {}
+      }
+      timeCur.textContent = "00:00";
+      timeTotal.textContent = formatTime(length);
+      resizeWaveCanvas();
+    });
+
+    bgAudio.addEventListener("timeupdate", () => {
+      if (isScrubbing || !bgAudio.duration) return;
+      const { start, end, length } = getClipBounds();
+
+      if (end > 0 && bgAudio.currentTime >= end - 0.15) {
+        bgAudio.currentTime = start;
+        if (!bgAudio.paused && !isLeaving) fadeInAudio();
+        return;
+      }
+
+      const rel = Math.max(0, bgAudio.currentTime - start);
+      setVisualProgress(length > 0 ? rel / length : 0);
+      timeCur.textContent = formatTime(rel);
+      timeTotal.textContent = formatTime(length);
+    });
+
+    bgAudio.addEventListener("ended", () => {
+      if (isLeaving) return;
+      const { start } = getClipBounds();
+      bgAudio.currentTime = start;
+      bgAudio.play().catch(() => {});
+    });
+
+    bgAudio.addEventListener("error", () => {
+      audioMissing = true;
+      syncPlayerUI(false);
+      trackSub.textContent = `Add ${CONFIG.audioFile} to your repo folder 🎵`;
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (audioMissing || isLeaving) return;
+      if (bgAudio.paused) {
+        const { start, end } = getClipBounds();
+        if (bgAudio.currentTime < start || (end > 0 && bgAudio.currentTime >= end)) {
+          bgAudio.currentTime = start;
+        }
+        bgAudio.play().catch(() => {});
+      } else {
+        bgAudio.pause();
+      }
+    });
+
+    // Touch & Mouse Scrubbing Along Waveform
+    let isScrubbing = false;
+
+    function seekFromClientX(clientX) {
+      if (!bgAudio.duration) return;
+      const { start, length } = getClipBounds();
+      const rect = waveScrubber.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const rel = ratio * length;
+      setVisualProgress(ratio);
+      bgAudio.currentTime = start + rel;
+      timeCur.textContent = formatTime(rel);
+    }
+
+    waveScrubber.addEventListener("pointerdown", (e) => {
+      if (!bgAudio.duration) return;
+      isScrubbing = true;
+      waveScrubber.setPointerCapture(e.pointerId);
+      seekFromClientX(e.clientX);
+    });
+
+    waveScrubber.addEventListener("pointermove", (e) => {
+      if (!isScrubbing) return;
+      seekFromClientX(e.clientX);
+    });
+
+    function stopScrub(e) {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      if (waveScrubber.hasPointerCapture(e.pointerId)) {
+        waveScrubber.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    waveScrubber.addEventListener("pointerup", stopScrub);
+    waveScrubber.addEventListener("pointercancel", stopScrub);
+
+    window.addEventListener("keydown", (e) => {
+      if (envelopeOpened && !isLeaving && e.key === " " && e.target === document.body) {
+        e.preventDefault();
+        playPauseBtn.click();
+      }
+    });
+
+    // Smooth Audio Fade-Out + Velvet Transition into preview.html
+    previewBtn.addEventListener("click", () => {
+      if (isLeaving) return;
+      isLeaving = true;
+      fadeOutAudio();
+      veilText.textContent = "Replaying our whole journey... ✨💗";
+      pageVeil.classList.remove("hidden");
+      pageVeil.classList.add("blocking");
+      setTimeout(() => {
+        window.location.href = NEXT_PAGE;
+      }, 720);
+    });
+
+    // Lift entry veil smoothly
+    requestAnimationFrame(() => {
+      resizeWaveCanvas();
+      updateScrollHint();
+      setTimeout(() => {
+        pageVeil.classList.add("hidden");
+      }, 240);
+    });
+  </script>
+</body>
+</html>

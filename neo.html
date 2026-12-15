@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Chapter I · Mini-Vaani 🎀</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #12040b;
+      --rose-main: #ff4d8d;
+      --rose-soft: #ff9ec2;
+      --rose-gold: #ffd9e7;
+      --pearl: #fff7fa;
+      --text-main: #fff5f9;
+      --text-muted: rgba(255, 222, 235, 0.72);
+    }
+
+    /* Consistent Mid-Large Scaling across Phone, Localhost Preview & Laptop */
+    html {
+      font-size: clamp(12px, 3.6vw, 38px);
+    }
+
+    @media (orientation: landscape) {
+      html {
+        font-size: clamp(11px, 1.85vh, 16px);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(1.1rem, env(safe-area-inset-top)) 1.1rem max(1.4rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 77, 141, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 84% 88%, rgba(185, 20, 88, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 45%, #260816 0%, #100309 100%);
+      position: relative;
+    }
+
+    /* 60fps Reverse Heart Curtain + Countdown Pulses + Stardust Canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #fxCanvas.curtain-mode {
+      z-index: 60;
+    }
+
+    /* =====================================================================
+       PREMIUM 5-SECOND COUNTDOWN OVERLAY (GPU-ONLY, ZERO LAG)
+       ===================================================================== */
+    .countdown-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0) scale(0.97);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .countdown-layer.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .countdown-layer.exiting {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1.06);
+      pointer-events: none;
+    }
+
+    .cd-eyebrow {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+      text-shadow: 0 0 0.8rem rgba(255, 77, 141, 0.55);
+    }
+
+    .cd-heading {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #fff5f9;
+      margin-bottom: 1.8rem;
+      text-shadow: 0 0.15rem 1.2rem rgba(255, 77, 141, 0.35);
+    }
+
+    .cd-ring-wrap {
+      position: relative;
+      width: 11.5rem;
+      height: 11.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.7rem;
+    }
+
+    .cd-ring-glow {
+      position: absolute;
+      inset: -1.1rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 77, 141, 0.24) 0%, rgba(255, 77, 141, 0.06) 52%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .cd-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .cd-track {
+      fill: rgba(24, 6, 15, 0.65);
+      stroke: rgba(255, 198, 220, 0.16);
+      stroke-width: 3.5;
+    }
+
+    .cd-progress {
+      fill: none;
+      stroke: url(#roseRingGrad);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 282.743;
+      stroke-dashoffset: 0;
+      will-change: stroke-dashoffset;
+    }
+
+    .cd-number {
+      position: relative;
+      z-index: 2;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 4.2rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow:
+        0 0 0.7rem rgba(255, 196, 220, 0.9),
+        0 0 1.8rem rgba(255, 62, 138, 0.75);
+      will-change: transform, opacity;
+    }
+
+    .cd-number.tick {
+      animation: cdTickPop 0.96s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cdTickPop {
+      0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(1.38); }
+      18%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      78%  { opacity: 1; transform: translate3d(0, 0, 0) scale(0.97); }
+      100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.82); }
+    }
+
+    .cd-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      min-height: 1.4rem;
+      transition: opacity 0.25s ease;
+    }
+
+    /* =====================================================================
+       CHAPTER I CONTENT (REVEALS SMOOTHLY AFTER COUNTDOWN)
+       ===================================================================== */
+    .chapter-shell {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translate3d(0, 0.9rem, 0) scale(0.975);
+      pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .chapter-shell.revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Chapter Header */
+    .chapter-header {
+      text-align: center;
+      width: 100%;
+      max-width: 26rem;
+      padding-top: 0.2rem;
+    }
+
+    .chapter-tag {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      padding-left: 0.3em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      opacity: 0.92;
+    }
+
+    .chapter-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.95rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .title-line-1 {
+      font-size: 0.78em;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #ffe8f1;
+      text-shadow: 0 0.15rem 1rem rgba(255, 77, 141, 0.32);
+    }
+
+    .title-line-2 {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      color: #fff6fa;
+      text-shadow: 0 0.2rem 1.2rem rgba(255, 77, 141, 0.35);
+    }
+
+    /* Cute Bubbly Cursive Accent for "cutu" */
+    .cute-word {
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+      font-size: 1.08em;
+      color: #ff9ec9;
+      display: inline-block;
+      transform: rotate(-3deg);
+      margin-right: 0.28em;
+      text-shadow:
+        0 0 0.6rem rgba(255, 110, 175, 0.7),
+        0 0 1.4rem rgba(255, 62, 138, 0.42);
+    }
+
+    .title-main {
+      background: linear-gradient(135deg, #ffffff 15%, #ffd9e7 68%, #ff99c2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-emoji {
+      display: inline-block;
+      margin-left: 0.12em;
+      font-size: 0.85em;
+      filter: drop-shadow(0 0 0.6rem rgba(255, 77, 141, 0.5));
+    }
+
+    .chapter-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      letter-spacing: 0.015em;
+      transition: color 0.25s ease;
+    }
+
+    .chapter-sub.final-hint {
+      color: #ffd9e7;
+      text-shadow: 0 0 0.7rem rgba(255, 77, 141, 0.5);
+    }
+
+    /* Interactive 3D Polaroid Deck Stage */
+    .deck-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      min-height: 0;
+      margin: 0.5rem 0;
+    }
+
+    .deck {
+      position: relative;
+      width: min(19.4rem, 81vw, 44dvh);
+      aspect-ratio: 3 / 3.85;
+    }
+
+    /* Individual Polaroid Wrapper (Only active top card gets GPU promotion) */
+    .polaroid-wrap {
+      position: absolute;
+      inset: 0;
+      transform-origin: center center;
+      cursor: grab;
+      touch-action: none;
+      contain: layout style;
+    }
+
+    .polaroid-wrap.is-top {
+      will-change: transform;
+    }
+
+    .polaroid-wrap:active {
+      cursor: grabbing;
+    }
+
+    .polaroid-wrap.dragging {
+      transition: none !important;
+    }
+
+    /* Flat Flip Container — NO preserve-3d Sorting Pass = Butter-Smooth 60fps Flip! */
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Independent GPU-Composited Sibling Faces (Zero overflow:hidden mask during rotation) */
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.15rem;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      contain: layout style paint;
+    }
+
+    .polaroid-wrap.is-top .polaroid-face {
+      will-change: transform;
+    }
+
+    /* FRONT: Luxury Pearl-Blush Polaroid Frame */
+    .polaroid-front {
+      transform: perspective(1050px) rotateY(0deg);
+      background: linear-gradient(160deg, #fffafc 0%, #fceef4 60%, #f7e1eb 100%);
+      padding: 0.72rem 0.72rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 224, 236, 0.88);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.46);
+    }
+
+    .polaroid-wrap.flipped .polaroid-front {
+      transform: perspective(1050px) rotateY(-180deg);
+      pointer-events: none;
+    }
+
+    /* Dark Velvet Photo Mat — Preserves 100% Original Photo Orientation & Ratio */
+    .photo-mat {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-radius: 0.7rem;
+      background: radial-gradient(circle at 50% 45%, #2b0b1a 0%, #13040b 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 196, 218, 0.18);
+    }
+
+    .photo-mat img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-orientation: from-image;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: rgba(255, 214, 229, 0.78);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .photo-fallback span {
+      font-size: 2rem;
+    }
+
+    .photo-mat.missing img {
+      display: none;
+    }
+
+    .photo-mat.missing .photo-fallback {
+      display: flex;
+    }
+
+    .photo-badge {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      padding: 0.25rem 0.58rem;
+      border-radius: 999px;
+      background: rgba(18, 4, 11, 0.74);
+      border: 1px solid rgba(255, 200, 222, 0.32);
+      color: #ffd9e7;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    /* Polaroid Chin Caption */
+    .polaroid-chin {
+      padding-top: 0.68rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .chin-caption {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #3a0f22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .flip-cue {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #b52a60;
+      background: rgba(255, 77, 141, 0.13);
+      padding: 0.26rem 0.54rem;
+      border-radius: 999px;
+    }
+
+    /* BACK: Luxury Velvet Rose-Gold Memory Note */
+    .polaroid-back {
+      transform: perspective(1050px) rotateY(180deg);
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 85, 150, 0.24) 0%, transparent 55%),
+        linear-gradient(155deg, #2d0a1c 0%, #17040e 100%);
+      border: 1.5px solid rgba(255, 198, 220, 0.46);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+      padding: 1.35rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .polaroid-wrap.flipped .polaroid-back {
+      transform: perspective(1050px) rotateY(0deg);
+      pointer-events: auto;
+    }
+
+    .back-top {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.26em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+    }
+
+    .back-heart {
+      font-size: 1.7rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .back-note {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.56;
+      color: #fff6fa;
+    }
+
+    .back-divider {
+      width: 2.8rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 198, 220, 0.72), transparent);
+      margin: 0.75rem auto 0;
+    }
+
+    .back-foot {
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(255, 214, 229, 0.68);
+    }
+
+    /* Bottom Navigation Controls (No Chapter Button — Auto Advances on 5th Photo) */
+    .controls-area {
+      width: 100%;
+      max-width: 22rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.2rem;
+    }
+
+    .deck-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.15rem;
+    }
+
+    .nav-circle {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: rgba(255, 220, 234, 0.09);
+      border: 1px solid rgba(255, 198, 220, 0.28);
+      color: #ffd9e7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-circle:disabled {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .nav-circle:active {
+      transform: scale(0.92);
+      background: rgba(255, 77, 141, 0.3);
+    }
+
+    @media (hover: hover) {
+      .nav-circle:hover {
+        background: rgba(255, 77, 141, 0.22);
+        border-color: rgba(255, 198, 220, 0.55);
+      }
+    }
+
+    .nav-circle svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 99px;
+      background: rgba(255, 206, 224, 0.26);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .dot.seen {
+      background: rgba(255, 140, 184, 0.58);
+    }
+
+    .dot.active {
+      width: 1.45rem;
+      background: linear-gradient(90deg, #ff6da5, #ffe2ed);
+      box-shadow: 0 0 0.65rem rgba(255, 77, 141, 0.65);
+    }
+
+    /* Smooth Exit Veil into Part 2 (recent.html) */
+    .exit-veil {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #240715 0%, #0e0208 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      text-align: center;
+      padding: 1.5rem;
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity;
+    }
+
+    .exit-veil.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .exit-tag {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.32em;
+      padding-left: 0.32em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+    }
+
+    .exit-text {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 1.55rem;
+      color: #fff4f8;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.5);
+    }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
+  <link rel="prefetch" href="until.mp3" as="audio">
+  <link rel="prefetch" href="re1.jpg" as="image">
+  <link rel="prefetch" href="recent.html" as="document">
+</head>
+<body>
+
+  <canvas id="fxCanvas" class="curtain-mode"></canvas>
+
+  <!-- 5-Second Luxury Countdown Layer -->
+  <section class="countdown-layer" id="countdownLayer" aria-live="polite">
+    <div class="cd-eyebrow">GET READY 💗</div>
+    <div class="cd-heading">Something special starts in...</div>
+    <div class="cd-ring-wrap">
+      <div class="cd-ring-glow"></div>
+      <svg class="cd-svg" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="roseRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffe6f0" />
+            <stop offset="50%" stop-color="#ff7ab0" />
+            <stop offset="100%" stop-color="#ff3b82" />
+          </linearGradient>
+        </defs>
+        <circle class="cd-track" cx="50" cy="50" r="45"></circle>
+        <circle class="cd-progress" id="cdProgress" cx="50" cy="50" r="45"></circle>
+      </svg>
+      <div class="cd-number" id="cdNumber">5</div>
+    </div>
+    <div class="cd-sub" id="cdSub">Take a little breath, cutie 🎀</div>
+  </section>
+
+  <!-- Chapter I Content (Hidden Until Countdown Completes) -->
+  <div class="chapter-shell" id="chapterShell">
+    <header class="chapter-header">
+      <div class="chapter-tag">CHAPTER I · 01 / 03</div>
+      <h1 class="chapter-title">
+        <span class="title-line-1">My</span>
+        <span class="title-line-2"><span class="cute-word">cutu</span><span class="title-main">mini-Vaani</span><span class="title-emoji">🎀</span></span>
+      </h1>
+      <p class="chapter-sub" id="chapterSub">Swipe cards left or right · Tap a photo to flip</p>
+    </header>
+
+    <main class="deck-stage" id="deckStage">
+      <div class="deck" id="deck"></div>
+    </main>
+
+    <footer class="controls-area">
+      <div class="deck-nav">
+        <button type="button" class="nav-circle" id="prevBtn" aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="dots" id="dots"></div>
+
+        <button type="button" class="nav-circle" id="nextCardBtn" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Smooth Auto-Transition Veil into Chapter II (recent.html) -->
+  <div class="exit-veil" id="exitVeil">
+    <div class="exit-tag">CHAPTER II · NEXT</div>
+    <div class="exit-text">Now look at you today... 💗</div>
+  </div>
+
+  <script>
+    const NEXT_PAGE = "recent.html";
+
+    // Custom human-written notes matched to child1.jpg – child5.jpg
+    const PHOTOS = [
+      {
+        src: "child1.jpg",
+        caption: "Tiny cutie on the bed 🎀",
+        note: "Look at this tiny little bob-cut princess sitting so nicely on the bed 🤭🤍 Honestly, how was someone allowed to be this unbearably cute from day one?? That sweet little smile already had my whole heart without even knowing it 💗🧿"
+      },
+      {
+        src: "child2.jpg",
+        caption: "Cozy winter teddy bear 🥰",
+        note: "That little beanie and fluffy jacket?? I actually cannot handle this level of cuteness 😍🎀 Looking like the softest, tiniest winter teddy bear with those big innocent eyes—touch wood, you’ve literally always been this gorgeous 🧿💘"
+      },
+      {
+        src: "child3.jpg",
+        caption: "Snow day mood haha 🤭",
+        note: "Okay wait—this is officially my favorite candid ever 🤭💗 Half asleep, half freezing in that puffy snowsuit, and still somehow the cutest little dumpling on the entire mountain 🥰🤍 Never letting you live this adorable face down 💘"
+      },
+      {
+        src: "child4.jpg",
+        caption: "My little sunshine 🎀",
+        note: "Holding that tiny yellow umbrella like the absolute main character you are 😍🎀 That squinty little toothy grin in the sunshine is pure serotonin—no wonder you still brighten up my worst days just by smiling 💗🧿"
+      },
+      {
+        src: "child5.jpg",
+        caption: "Full drama queen mode 🤭",
+        note: "Hahaha caught mid-speech on a picnic!! 🤭💘 Look at that tiny mouth wide open with full attitude and zero chill—some things truly never change and I love every single bit of your adorable chaos so much 🥰💗🧿"
+      }
+    ];
+
+    // Pre-decode all 5 photos during the 5-second countdown so swiping/flipping is 100% lag-free
+    PHOTOS.forEach((item) => {
+      const img = new Image();
+      img.src = item.src;
+      if (typeof img.decode === "function") img.decode().catch(() => {});
+    });
+
+    // =========================================================================
+    // 1. 60FPS CANVAS: Reverse 💗 Curtain -> Countdown Pulses -> Soft Stardust
+    // =========================================================================
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    const heartSprite = document.createElement("canvas");
+    heartSprite.width = 128;
+    heartSprite.height = 128;
+    const hCtx = heartSprite.getContext("2d");
+    hCtx.textAlign = "center";
+    hCtx.textBaseline = "middle";
+    hCtx.font = "96px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+    hCtx.fillText("💗", 64, 70);
+
+    const orbSprite = document.createElement("canvas");
+    orbSprite.width = 48;
+    orbSprite.height = 48;
+    const oCtx = orbSprite.getContext("2d");
+    const oGrad = oCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+    oGrad.addColorStop(0, "rgba(255, 236, 245, 0.92)");
+    oGrad.addColorStop(0.32, "rgba(255, 115, 172, 0.45)");
+    oGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    oCtx.fillStyle = oGrad;
+    oCtx.fillRect(0, 0, 48, 48);
+
+    let W = 0, H = 0, dpr = 1;
+    let fxMode = "curtain"; // "curtain" | "ambient"
+    let curtainHearts = [];
+    let curtainStart = 0;
+    let curtainEnd = 0;
+    let dust = [];
+    let pulseRings = [];
+    let countdownStarted = false;
+
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = (window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768 ? Math.max(1.5, Math.min(window.devicePixelRatio || 1, 2)) : Math.min(window.devicePixelRatio || 1, 2));
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    }
+
+    function initReverseHeartCurtain() {
+      curtainHearts = [];
+      const size = Math.max(80, Math.min(180, Math.min(W, H) * 0.22));
+      const stepX = size * 0.66;
+      const stepY = size * 0.60;
+      const halfCols = Math.ceil((W / 2) / stepX) + 1;
+      const rows = Math.ceil(H / stepY) + 3;
+      const centerX = W / 2;
+      const maxDistX = Math.max(1, W / 2);
+
+      curtainEnd = 0;
+
+      for (let r = 0; r < rows; r++) {
+        const startY = (r - 1) * stepY;
+        const isOffset = r % 2 === 1;
+
+        for (let c = -halfCols; c <= halfCols; c++) {
+          const x = centerX + (c + (isOffset ? 0.5 : 0)) * stepX;
+          if (x < -size || x > W + size) continue;
+
+          const normDist = Math.abs(x - centerX) / maxDistX;
+          const delay = 80 + (r * 28) + ((1 - normDist) * 110);
+          const duration = 540;
+          if (delay + duration > curtainEnd) curtainEnd = delay + duration;
+
+          curtainHearts.push({
+            x,
+            startY,
+            endY: startY - H * 0.36 - size,
+            size: size * 1.08,
+            delay,
+            duration
+          });
+        }
+      }
+
+      curtainStart = performance.now();
+    }
+
+    function makeDust(initial = false) {
+      const base = Math.max(8, Math.min(20, Math.min(W, H) * 0.02));
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * H : H + 20,
+        size: base * (0.6 + Math.random() * 1.1),
+        vy: (H * 0.00028) + Math.random() * (H * 0.00045),
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.016 + Math.random() * 0.02,
+        alpha: 0.16 + Math.random() * 0.34,
+        sway: 6 + Math.random() * 10
+      };
+    }
+
+    function initDust() {
+      dust = [];
+      for (let i = 0; i < 20; i++) dust.push(makeDust(true));
+    }
+
+    function spawnCountdownPulse() {
+      pulseRings.push({
+        x: W / 2,
+        y: H / 2,
+        r: Math.min(W, H) * 0.1,
+        maxR: Math.min(W, H) * 0.44,
+        alpha: 0.48
+      });
+    }
+
+    let lastFrame = performance.now();
+    let fxRafId = null;
+
+    function renderFX(now) {
+      if (document.hidden) {
+        fxRafId = null;
+        return;
+      }
+      const dt = Math.min((now - lastFrame) / 16.667, 2);
+      lastFrame = now;
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (fxMode === "curtain") {
+        const elapsed = now - curtainStart;
+        const progress = Math.min(1, elapsed / curtainEnd);
+
+        const veilAlpha = Math.max(0, 1 - Math.max(0, (progress - 0.12) / 0.62));
+        if (veilAlpha > 0) {
+          ctx.fillStyle = `rgba(38, 8, 22, ${veilAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        for (let i = 0; i < curtainHearts.length; i++) {
+          const h = curtainHearts[i];
+          const tRaw = (elapsed - h.delay) / h.duration;
+          if (tRaw >= 1) continue;
+
+          if (tRaw <= 0) {
+            ctx.globalAlpha = 1;
+            ctx.drawImage(heartSprite, h.x - h.size / 2, h.startY - h.size / 2, h.size, h.size);
+          } else {
+            const ease = Math.pow(tRaw, 2.3);
+            const curY = h.startY + (h.endY - h.startY) * ease;
+            const curScale = 1 - 0.42 * ease;
+            const s = h.size * curScale;
+            ctx.globalAlpha = Math.max(0, 1 - tRaw * 1.15);
+            ctx.drawImage(heartSprite, h.x - s / 2, curY - s / 2, s, s);
+          }
+        }
+
+        if (elapsed >= curtainEnd + 40) {
+          fxMode = "ambient";
+          canvas.classList.remove("curtain-mode");
+          initDust();
+          if (!countdownStarted) {
+            countdownStarted = true;
+            startFiveSecondCountdown();
+          }
+        }
+      } else {
+        // Soft ambient stardust
+        for (let i = 0; i < dust.length; i++) {
+          const p = dust[i];
+          p.y -= p.vy * dt;
+          p.phase += p.speed * dt;
+
+          const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+          const pulse = 0.45 + 0.55 * Math.sin(p.phase);
+
+          ctx.globalAlpha = p.alpha * pulse;
+          ctx.drawImage(orbSprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+
+          if (p.y < -p.size) dust[i] = makeDust(false);
+        }
+
+        // Expanding rose-gold rings synced to each countdown beat
+        for (let i = pulseRings.length - 1; i >= 0; i--) {
+          const ring = pulseRings[i];
+          ring.r += (ring.maxR - ring.r) * Math.min(1, 0.065 * dt);
+          ring.alpha -= 0.014 * dt;
+
+          if (ring.alpha <= 0) {
+            pulseRings.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = ring.alpha;
+          ctx.strokeStyle = "rgba(255, 130, 185, 0.85)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      fxRafId = requestAnimationFrame(renderFX);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (fxRafId) { cancelAnimationFrame(fxRafId); fxRafId = null; }
+      } else if (!fxRafId) {
+        lastFrame = performance.now();
+        fxRafId = requestAnimationFrame(renderFX);
+      }
+    });
+
+    resizeCanvas();
+    initReverseHeartCurtain();
+    window.addEventListener("resize", resizeCanvas);
+    fxRafId = requestAnimationFrame(renderFX);
+
+    // =========================================================================
+    // 2. SMOOTH 5-SECOND COUNTDOWN CONTROLLER
+    // =========================================================================
+    const countdownLayer = document.getElementById("countdownLayer");
+    const cdProgress = document.getElementById("cdProgress");
+    const cdNumber = document.getElementById("cdNumber");
+    const cdSub = document.getElementById("cdSub");
+    const chapterShell = document.getElementById("chapterShell");
+
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 45; // 282.743
+    const COUNTDOWN_TOTAL_MS = 5000;
+    const CD_MESSAGES = {
+      5: "Take a little breath, cutie 🎀",
+      4: "Opening something made just for you 🤍",
+      3: "Get ready to smile... 🥰",
+      2: "Almost there, Vaani 💗",
+      1: "Here we go! 💘"
+    };
+
+    function startFiveSecondCountdown() {
+      countdownLayer.classList.add("visible");
+      const startTime = performance.now();
+      let lastShownSec = 6;
+
+      function updateCountdown(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / COUNTDOWN_TOTAL_MS);
+
+        // Smooth 60fps ring sweep
+        cdProgress.style.strokeDashoffset = (RING_CIRCUMFERENCE * progress).toFixed(2);
+
+        const secLeft = Math.max(1, Math.ceil((COUNTDOWN_TOTAL_MS - elapsed) / 1000));
+        if (secLeft !== lastShownSec && elapsed < COUNTDOWN_TOTAL_MS) {
+          lastShownSec = secLeft;
+          cdNumber.textContent = String(secLeft);
+          cdNumber.classList.remove("tick");
+          void cdNumber.offsetWidth;
+          cdNumber.classList.add("tick");
+          cdSub.textContent = CD_MESSAGES[secLeft] || "";
+          spawnCountdownPulse();
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(updateCountdown);
+        } else {
+          // Smooth handoff into Chapter I Polaroid Deck
+          countdownLayer.classList.remove("visible");
+          countdownLayer.classList.add("exiting");
+          setTimeout(() => {
+            countdownLayer.style.display = "none";
+            chapterShell.classList.add("revealed");
+          }, 420);
+        }
+      }
+
+      requestAnimationFrame(updateCountdown);
+    }
+
+    // =========================================================================
+    // 3. TACTILE 60FPS 3D POLAROID FLIP-DECK (AUTO-ADVANCES AFTER 5TH PHOTO)
+    // =========================================================================
+    const deckEl = document.getElementById("deck");
+    const dotsEl = document.getElementById("dots");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextCardBtn = document.getElementById("nextCardBtn");
+    const chapterSub = document.getElementById("chapterSub");
+    const exitVeil = document.getElementById("exitVeil");
+
+    const STACK_STYLES = [
+      { y: 0,    scale: 1,    rot: 0,    opacity: 1    },
+      { y: 0.65, scale: 0.95, rot: 3.2,  opacity: 0.92 },
+      { y: 1.25, scale: 0.90, rot: -3.4, opacity: 0.78 },
+      { y: 1.75, scale: 0.85, rot: 2.2,  opacity: 0.55 },
+      { y: 2.20, scale: 0.81, rot: -1.8, opacity: 0.30 }
+    ];
+
+    let currentIndex = 0; // Linear 0 -> 4, advancing past 4 auto-redirects to recent.html
+    const seenSet = new Set([0]);
+    const cardEls = [];
+    const dotEls = [];
+    let isAnimating = false;
+    let isLeaving = false;
+
+    PHOTOS.forEach((photo, idx) => {
+      const isLast = idx === PHOTOS.length - 1;
+      const wrap = document.createElement("div");
+      wrap.className = "polaroid-wrap";
+      wrap.dataset.index = idx;
+
+      wrap.innerHTML = `
+        <div class="polaroid-inner">
+          <div class="polaroid-face polaroid-front">
+            <div class="photo-mat">
+              <img src="${photo.src}" alt="${photo.caption}" loading="eager" decoding="async" />
+              <div class="photo-fallback">
+                <span>🎀</span>
+                <div>Add <strong>${photo.src}</strong> to your repo folder</div>
+              </div>
+              <div class="photo-badge">0${idx + 1} / 0${PHOTOS.length}</div>
+            </div>
+            <div class="polaroid-chin">
+              <div class="chin-caption">${photo.caption}</div>
+              <div class="flip-cue">Tap ↻</div>
+            </div>
+          </div>
+          <div class="polaroid-face polaroid-back">
+            <div class="back-top">MEMORY 0${idx + 1}</div>
+            <div>
+              <div class="back-heart">💗</div>
+              <p class="back-note">“${photo.note}”</p>
+              <div class="back-divider"></div>
+            </div>
+            <div class="back-foot">${isLast ? "Tap to flip · Swipe for next chapter 💗" : "Tap to flip back"}</div>
+          </div>
+        </div>
+      `;
+
+      const img = wrap.querySelector("img");
+      const mat = wrap.querySelector(".photo-mat");
+      img.addEventListener("error", () => mat.classList.add("missing"));
+
+      deckEl.appendChild(wrap);
+      cardEls.push(wrap);
+
+      const dot = document.createElement("div");
+      dot.className = "dot";
+      dotsEl.appendChild(dot);
+      dotEls.push(dot);
+    });
+
+    function goToNextChapter() {
+      if (isLeaving) return;
+      isLeaving = true;
+      try {
+        sessionStorage.removeItem("vaani_uify_time");
+        sessionStorage.removeItem("vaani_uify_stamp");
+        sessionStorage.removeItem("vaani_uify_muted");
+      } catch (_) {}
+      exitVeil.classList.add("active");
+      setTimeout(() => {
+        window.location.href = NEXT_PAGE;
+      }, 1000);
+    }
+
+    function layoutDeck(animated = true) {
+      seenSet.add(currentIndex);
+
+      cardEls.forEach((el, idx) => {
+        const depth = idx - currentIndex;
+
+        el.style.transition = animated
+          ? "transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease"
+          : "none";
+
+        if (depth < 0) {
+          // Already swiped cards stay tucked cleanly off-screen
+          el.style.zIndex = "0";
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          el.style.transform = "translate3d(-110vw, -1rem, 0) rotate(-16deg) scale(0.92)";
+          el.classList.remove("flipped", "is-top");
+          return;
+        }
+
+        const cfg = STACK_STYLES[Math.min(depth, STACK_STYLES.length - 1)];
+        el.classList.toggle("is-top", depth === 0);
+        el.style.zIndex = String(PHOTOS.length - depth);
+        el.style.opacity = String(cfg.opacity);
+        el.style.transform = `translate3d(0, ${cfg.y}rem, 0) scale(${cfg.scale}) rotate(${cfg.rot}deg)`;
+        el.style.pointerEvents = depth === 0 ? "auto" : "none";
+
+        if (depth !== 0) {
+          el.classList.remove("flipped");
+        }
+      });
+
+      dotEls.forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentIndex);
+        dot.classList.toggle("seen", seenSet.has(i));
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+
+      if (currentIndex === PHOTOS.length - 1) {
+        chapterSub.textContent = "Tap to read note · Swipe when ready for Chapter II 💗";
+        chapterSub.classList.add("final-hint");
+      } else {
+        chapterSub.textContent = "Swipe cards left or right · Tap a photo to flip";
+        chapterSub.classList.remove("final-hint");
+      }
+    }
+
+    function advanceCard(direction = 1) {
+      if (isAnimating || isLeaving) return;
+      isAnimating = true;
+
+      const topEl = cardEls[currentIndex];
+      const flyX = direction * Math.max(window.innerWidth * 0.9, 380);
+      const flyRot = direction * 20;
+
+      topEl.classList.remove("flipped");
+      topEl.style.transition = "transform 0.36s cubic-bezier(0.32, 0, 0.25, 1), opacity 0.32s ease";
+      topEl.style.transform = `translate3d(${flyX}px, -1.2rem, 0) rotate(${flyRot}deg) scale(0.94)`;
+      topEl.style.opacity = "0";
+
+      // If this was the 5th (final) photo, automatically jump into the next chapter
+      if (currentIndex === PHOTOS.length - 1) {
+        setTimeout(() => {
+          goToNextChapter();
+        }, 260);
+        return;
+      }
+
+      setTimeout(() => {
+        currentIndex += 1;
+        layoutDeck(true);
+        isAnimating = false;
+      }, 270);
+    }
+
+    function bringPreviousCard() {
+      if (isAnimating || isLeaving || currentIndex === 0) return;
+      isAnimating = true;
+
+      currentIndex -= 1;
+      const el = cardEls[currentIndex];
+      el.classList.remove("flipped");
+      el.style.transition = "none";
+      el.style.zIndex = String(PHOTOS.length + 2);
+      el.style.opacity = "0";
+      el.style.transform = "translate3d(-14rem, -0.7rem, 0) rotate(-14deg) scale(0.95)";
+      void el.offsetWidth;
+
+      layoutDeck(true);
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 360);
+    }
+
+    // Zero-Conflict Pointer Drag + Butter-Smooth Tap-to-Flip Physics
+    let pointerDown = false;
+    let hasDragged = false;
+    let activeEl = null;
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let dy = 0;
+    let startTime = 0;
+    let dragRaf = null;
+
+    deckEl.addEventListener("pointerdown", (e) => {
+      if (isAnimating || isLeaving) return;
+      const topEl = cardEls[currentIndex];
+      if (!topEl || !topEl.contains(e.target)) return;
+
+      pointerDown = true;
+      hasDragged = false;
+      activeEl = topEl;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0;
+      dy = 0;
+      startTime = performance.now();
+      activeEl.setPointerCapture(e.pointerId);
+    });
+
+    deckEl.addEventListener("pointermove", (e) => {
+      if (!pointerDown || !activeEl) return;
+      const rawDx = e.clientX - startX;
+      const rawDy = e.clientY - startY;
+
+      if (!hasDragged) {
+        if (Math.hypot(rawDx, rawDy) < 7) return;
+        hasDragged = true;
+        activeEl.classList.add("dragging");
+      }
+
+      dx = rawDx;
+      dy = rawDy * 0.25;
+      if (!dragRaf) {
+        dragRaf = requestAnimationFrame(() => {
+          dragRaf = null;
+          if (!pointerDown || !activeEl || !hasDragged) return;
+          const rot = (dx / Math.max(240, deckEl.clientWidth)) * 18;
+          activeEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        });
+      }
+    });
+
+    function finishPointer(e) {
+      if (!pointerDown || !activeEl) return;
+      pointerDown = false;
+      if (dragRaf) {
+        cancelAnimationFrame(dragRaf);
+        dragRaf = null;
+      }
+      if (activeEl.hasPointerCapture(e.pointerId)) {
+        activeEl.releasePointerCapture(e.pointerId);
+      }
+
+      const elapsed = Math.max(1, performance.now() - startTime);
+      const velocity = Math.abs(dx) / elapsed;
+      const swipeThreshold = Math.max(65, deckEl.clientWidth * 0.24);
+
+      activeEl.classList.remove("dragging");
+
+      if (!hasDragged && elapsed < 420) {
+        // Pure Tap -> Instant GPU Flip with Zero Conflicting Parent Transform!
+        activeEl.classList.toggle("flipped");
+      } else if (Math.abs(dx) > swipeThreshold || (Math.abs(dx) > swipeThreshold * 0.5 && velocity > 0.48)) {
+        advanceCard(dx >= 0 ? 1 : -1);
+      } else if (hasDragged) {
+        activeEl.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+        activeEl.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
+      }
+
+      hasDragged = false;
+      activeEl = null;
+    }
+
+    deckEl.addEventListener("pointerup", finishPointer);
+    deckEl.addEventListener("pointercancel", finishPointer);
+
+    // Buttons & Laptop Keyboard Support
+    nextCardBtn.addEventListener("click", () => advanceCard(1));
+    prevBtn.addEventListener("click", bringPreviousCard);
+
+    window.addEventListener("keydown", (e) => {
+      if (!chapterShell.classList.contains("revealed") || isLeaving) return;
+      if (e.key === "ArrowRight") advanceCard(1);
+      else if (e.key === "ArrowLeft") bringPreviousCard();
+      else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        cardEls[currentIndex].classList.toggle("flipped");
+      }
+    });
+
+    layoutDeck(false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+/* ============================================================================
+   Desktop & Laptop FHD / HiDPI Crispness Upgrade
+   Strictly targets desktop/laptop pointers (hover: hover & pointer: fine).
+   Leaves mobile / phone layouts and performance 100% untouched.
+   ============================================================================ */
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  /* Crisp desktop root scaling (avoids tiny 11-12px blurred serif strokes) */
+  html {
+    font-size: clamp(14.5px, 2.2vh, 18px) !important;
+  }
+
+  /* High-clarity typography & subpixel/vector precision */
+  body {
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+
+  /* Prevent Chromium/Firefox from caching resting UI text as soft GPU bitmaps */
+  .glass-card,
+  .envelope-stage,
+  .letter-view,
+  .chapter-shell,
+  .caption-panel,
+  .memory-card,
+  .final-card,
+  .finale-card,
+  .spotlight-card,
+  .page-veil,
+  .entry-veil,
+  .exit-veil {
+    will-change: auto !important;
+  }
+
+  /* Razor-sharp SVG envelope folds, icons & thin borders */
+  svg {
+    shape-rendering: geometricPrecision;
+  }
+
+  /* Crisp high-contrast photo downscaling */
+  img {
+    image-rendering: auto;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  /* Better FHD desktop proportions without vertical overflow */
+  .stage {
+    max-width: 1120px !important;
+  }
+
+  .envelope-scene {
+    width: min(25rem, 68vw) !important;
+  }
+
+  .letter-paper,
+  .vinyl-dock {
+    width: min(38rem, 78vw) !important;
+  }
+
+  .memory-grid {
+    width: min(86vw, 48rem) !important;
+    height: min(72dvh, 34rem) !important;
+  }
+
+  .cf-card.is-portrait {
+    width: min(17rem, 42vw) !important;
+    height: min(22.5rem, 48dvh) !important;
+  }
+
+  .cf-card.is-landscape {
+    width: min(25.5rem, 66vw) !important;
+    height: min(15rem, 40dvh) !important;
+  }
+
+  .lb-frame.is-portrait {
+    width: min(70vw, 28rem) !important;
+    max-height: 76dvh !important;
+  }
+
+  .lb-frame.is-landscape {
+    width: min(84vw, 52rem) !important;
+    max-height: 74dvh !important;
+  }
+
+  .spotlight-img {
+    max-width: min(72vw, 28rem) !important;
+    max-height: 60dvh !important;
+  }
+}
+
+/* Full HD (1920x1080) & QHD / 4K Monitor Extra Clarity Boost */
+@media (min-width: 1400px) and (min-height: 820px) and (hover: hover) and (pointer: fine) {
+  html {
+    font-size: clamp(16px, 2.15vh, 20px) !important;
+  }
+
+  .letter-paper,
+  .vinyl-dock {
+    width: min(41rem, 72vw) !important;
+  }
+
+  .memory-grid {
+    width: min(82vw, 54rem) !important;
+    height: min(74dvh, 37rem) !important;
+  }
+}

@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Our Story · 53s Recap 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0e0208;
+      --rose-main: #ff4d8d;
+      --rose-soft: #ff9ec2;
+      --rose-gold: #ffdce9;
+      --text-main: #fff6fa;
+      --text-muted: rgba(255, 224, 236, 0.74);
+    }
+
+    html {
+      font-size: clamp(12px, 3.6vw, 38px);
+    }
+
+    @media (orientation: landscape) {
+      html {
+        font-size: clamp(11px, 1.82vh, 16px);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Deep Velvet Pink Background (Matches Whole Site) */
+    body {
+      min-height: 100dvh;
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255, 77, 141, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 84% 86%, rgba(190, 20, 92, 0.32) 0%, transparent 50%),
+        radial-gradient(circle at 50% 48%, #2a0718 0%, #100209 100%);
+    }
+
+    /* Single Hardware-Accelerated 60fps Canvas (Hearts + Stardust + 53s Film + 37-Photo Mosaic) */
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* =====================================================================
+       MINIMAL TOP HUD (VISIBLE ONLY DURING 53S RECAP)
+       ===================================================================== */
+    .reel-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      padding: max(0.85rem, env(safe-area-inset-top)) 1.1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .reel-hud.visible {
+      opacity: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 32rem;
+      margin: 0 auto;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 214, 232, 0.2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff4d8d, #ffdbe8, #ffffff);
+    }
+
+    .hud-meta {
+      width: 100%;
+      max-width: 32rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hud-time {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(255, 224, 238, 0.78);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-chapter {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: #ffdce9;
+      text-transform: uppercase;
+    }
+
+    /* Crisp Chapter Heading & Caption Overlays */
+    .reel-text-top,
+    .reel-text-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      text-align: center;
+      padding: 0 1.2rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0.45rem, 0);
+      transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reel-text-top {
+      top: max(3.4rem, calc(env(safe-area-inset-top) + 2.6rem));
+    }
+
+    .reel-text-bottom {
+      bottom: max(1.4rem, calc(env(safe-area-inset-bottom) + 0.85rem));
+    }
+
+    .reel-text-top.show,
+    .reel-text-bottom.show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .reel-heading {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.48rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ffffff 15%, #ffdce9 65%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0.15rem 1.2rem rgba(255, 77, 141, 0.35);
+    }
+
+    .reel-caption {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 0.96rem;
+      color: #ffe6f0;
+      text-shadow: 0 0.15rem 1rem rgba(0, 0, 0, 0.85);
+    }
+
+    /* =====================================================================
+       ULTRA-PREMIUM "TAP TO START" ENTRANCE OVERLAY
+       ===================================================================== */
+    .start-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .start-stage.exiting {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .start-eyebrow {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.38em;
+      padding-left: 0.38em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+      text-shadow: 0 0 1rem rgba(255, 77, 141, 0.55);
+    }
+
+    .start-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 12%, #ffe0ec 58%, #ff82b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.48rem;
+    }
+
+    .start-sub {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-bottom: 2.3rem;
+    }
+
+    .lux-btn-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lux-halo {
+      position: absolute;
+      inset: -0.65rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 130, 185, 0.55);
+      pointer-events: none;
+      animation: haloPulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .lux-halo.delay {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes haloPulse {
+      0%   { opacity: 0.85; transform: scale(0.96); }
+      100% { opacity: 0; transform: scale(1.38); }
+    }
+
+    .lux-glow {
+      position: absolute;
+      inset: -1.4rem;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(255, 77, 141, 0.52) 0%, rgba(255, 77, 141, 0.14) 50%, transparent 74%);
+      pointer-events: none;
+      animation: glowBreath 2.6s ease-in-out infinite;
+    }
+
+    @keyframes glowBreath {
+      0%, 100% { opacity: 0.72; transform: scale(0.97); }
+      50%      { opacity: 1; transform: scale(1.06); }
+    }
+
+    .lux-start-btn {
+      position: relative;
+      padding: 2.5px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      touch-action: manipulation;
+      box-shadow:
+        0 0.85rem 2.6rem rgba(0, 0, 0, 0.72),
+        0 0 2.2rem rgba(255, 77, 141, 0.48);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .lux-start-btn::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24rem;
+      height: 24rem;
+      margin-top: -12rem;
+      margin-left: -12rem;
+      background: conic-gradient(
+        from 0deg,
+        #ff3b82 0deg,
+        #ffdce9 55deg,
+        #ffffff 88deg,
+        #ff6ea8 125deg,
+        #5a0a2d 200deg,
+        #ff3b82 280deg,
+        #ffe4f0 325deg,
+        #ff3b82 360deg
+      );
+      animation: spinBeam 3.2s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinBeam {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .lux-start-btn:active {
+      transform: scale(0.94);
+    }
+
+    @media (hover: hover) {
+      .lux-start-btn:hover {
+        transform: scale(1.03);
+        box-shadow:
+          0 1rem 3rem rgba(0, 0, 0, 0.78),
+          0 0 3rem rgba(255, 77, 141, 0.72);
+      }
+    }
+
+    .lux-btn-face {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      min-width: 15.8rem;
+      height: 3.65rem;
+      padding: 0 2rem;
+      border-radius: 999px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 160, 204, 0.35) 0%, transparent 62%),
+        linear-gradient(155deg, #4b0d2c 0%, #240515 52%, #13020b 100%);
+      overflow: hidden;
+      box-shadow: inset 0 1px 1px rgba(255, 240, 248, 0.45);
+    }
+
+    .lux-btn-face::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: 0;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 245, 250, 0.32) 48%,
+        rgba(255, 255, 255, 0.52) 52%,
+        transparent 100%
+      );
+      transform: translate3d(-160%, 0, 0) skewX(-20deg);
+      animation: sheenSweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    @keyframes sheenSweep {
+      0%   { transform: translate3d(-160%, 0, 0) skewX(-20deg); }
+      45%  { transform: translate3d(340%, 0, 0) skewX(-20deg); }
+      100% { transform: translate3d(340%, 0, 0) skewX(-20deg); }
+    }
+
+    .lux-btn-label {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      color: #ffffff;
+      text-shadow: 0 0 0.85rem rgba(255, 130, 185, 0.85);
+    }
+
+    .lux-btn-icon {
+      font-size: 1.15rem;
+      filter: drop-shadow(0 0 0.6rem rgba(255, 77, 141, 0.85));
+    }
+
+    .start-foot {
+      margin-top: 1.55rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 214, 232, 0.56);
+    }
+
+    /* =====================================================================
+       COMPLETE PITCH-BLACK "THE END" CLOSING SCREEN
+       ===================================================================== */
+    .the-end-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .the-end-screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .the-end-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 9vw, 4.4rem);
+      color: #ffffff;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      opacity: 0;
+      transform: translate3d(0, 0.65rem, 0);
+      text-shadow: 0 0 2.2rem rgba(255, 255, 255, 0.18);
+      transition:
+        opacity 1.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s,
+        transform 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s,
+        letter-spacing 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+    }
+
+    .the-end-screen.visible .the-end-title {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+    }
+
+    .end-replay {
+      position: fixed;
+      bottom: max(1.4rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.24);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      padding: 0.6rem 1.2rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease 3.2s, color 0.25s ease;
+    }
+
+    .the-end-screen.visible .end-replay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .end-replay:hover,
+    .end-replay:active {
+      color: rgba(255, 255, 255, 0.72);
+    }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
+</head>
+<body>
+
+  <canvas id="stageCanvas"></canvas>
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <!-- Minimal Progress HUD During 53s Recap -->
+  <header class="reel-hud" id="reelHud">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="hud-meta">
+      <span class="hud-time" id="hudTime">00:00 / 00:53</span>
+      <span class="hud-chapter" id="hudChapter">OUR STORY</span>
+    </div>
+  </header>
+
+  <!-- Crisp Chapter Title & Caption Overlays -->
+  <div class="reel-text-top" id="reelTextTop">
+    <h2 class="reel-heading" id="reelHeading"></h2>
+  </div>
+  <div class="reel-text-bottom" id="reelTextBottom">
+    <p class="reel-caption" id="reelCaption"></p>
+  </div>
+
+  <!-- Luxury Tap-To-Start Entrance -->
+  <section class="start-stage" id="startStage">
+    <div class="start-eyebrow">OUR WHOLE STORY · 53 SECONDS</div>
+    <h1 class="start-title">For My Vaani</h1>
+    <p class="start-sub">Every memory, one last time ✨</p>
+
+    <div class="lux-btn-wrap">
+      <span class="lux-halo" aria-hidden="true"></span>
+      <span class="lux-halo delay" aria-hidden="true"></span>
+      <span class="lux-glow" aria-hidden="true"></span>
+      <button type="button" class="lux-start-btn" id="tapStartBtn">
+        <span class="lux-btn-face">
+          <span class="lux-btn-icon">💗</span>
+          <span class="lux-btn-label">TAP TO START</span>
+          <span class="lux-btn-icon">✨</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="start-foot" id="startFoot">Turn up your volume 🎀</div>
+  </section>
+
+  <!-- Pure Pitch-Black Cinema "The End" Screen -->
+  <section class="the-end-screen" id="theEndScreen" aria-hidden="true">
+    <h1 class="the-end-title">The End</h1>
+    <button type="button" class="end-replay" id="endReplayBtn">Replay ↻</button>
+  </section>
+
+  <script>
+    // =========================================================================
+    // AUDIO SETTINGS — PLAYS FROM 1:15 (75 SECONDS) TO END, THEN LOOPS ENDLESSLY
+    // =========================================================================
+    const AUDIO_FILE = "song.mp3";
+    const AUDIO_START_SEC = 75; // 1 minute 15 seconds
+    const REEL_DURATION_MS = 53000; // Exact 53-second timeline (+0.7s/photo & +2s finale gallery)
+
+    const bgAudio = document.getElementById("bgAudio");
+    bgAudio.src = AUDIO_FILE;
+
+    function seekToStart() {
+      if (isFinite(bgAudio.duration) && bgAudio.duration > AUDIO_START_SEC) {
+        try { bgAudio.currentTime = AUDIO_START_SEC; } catch (_) {}
+      }
+    }
+
+    bgAudio.addEventListener("loadedmetadata", seekToStart);
+
+    // Seamless endless replay from 1:15 whenever the file ends
+    bgAudio.addEventListener("ended", () => {
+      seekToStart();
+      bgAudio.play().catch(() => {});
+    });
+
+    function fadeInAudio() {
+      try {
+        bgAudio.volume = 0.06;
+        const t0 = performance.now();
+        function ramp(now) {
+          const t = Math.min(1, (now - t0) / 850);
+          bgAudio.volume = 0.06 + 0.94 * t;
+          if (t < 1 && !bgAudio.paused) requestAnimationFrame(ramp);
+        }
+        requestAnimationFrame(ramp);
+      } catch (_) {}
+    }
+
+    function playSongFrom115() {
+      seekToStart();
+      const p = bgAudio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (isFinite(bgAudio.duration) && bgAudio.duration > AUDIO_START_SEC && bgAudio.currentTime < AUDIO_START_SEC - 1) {
+            try { bgAudio.currentTime = AUDIO_START_SEC; } catch (_) {}
+          }
+          fadeInAudio();
+        }).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // ALL 37 PHOTOS (child1–5, re1–5, me1–11, pu1–6, q1–10)
+    // =========================================================================
+    const CHILD_ITEMS = [
+      { key: "c1", src: "child1.jpg", caption: "Tiny cutie 🎀", tilt: -0.055 },
+      { key: "c2", src: "child2.jpg", caption: "Winter teddy bear 🥰", tilt: 0.048 },
+      { key: "c3", src: "child3.jpg", caption: "Snow day mood 🤭", tilt: -0.042 },
+      { key: "c4", src: "child4.jpg", caption: "My little sunshine 🎀", tilt: 0.052 },
+      { key: "c5", src: "child5.jpg", caption: "Full drama queen 🤭", tilt: -0.036 }
+    ];
+
+    const RECENT_ITEMS = [
+      { key: "r1", src: "re1.jpg", rotCCW: true,   caption: "Those eyes though... 😍" },
+      { key: "r2", src: "re2.jpg",                 caption: "Golden hour at midnight 🤍" },
+      { key: "r3", src: "re3.jpg", trimBars: true, caption: "Beauty with the trophies 💘" },
+      { key: "r4", src: "re4.jpg",                 caption: "Wait, Vogue mode?? 😍" },
+      { key: "r5", src: "re5.jpg",                 caption: "My favorite comfort view 🥰" }
+    ];
+
+    const STAR_ITEMS = [
+      { key: "m8",  src: "me8.jpg",  alt: "memory/me8.jpg",  caption: "Our First Matching Note ✨" },
+      { key: "m2",  src: "me2.jpg",  alt: "memory/me2.jpg",  caption: "The First Day We Met 💗" },
+      { key: "m1",  src: "me1.jpg",  alt: "memory/me1.jpg",  caption: "Flowers Just For You 🎀" },
+      { key: "m3",  src: "me3.jpg",  alt: "memory/me3.jpg",  caption: "Purest Happiness 🥰" },
+      { key: "m9",  src: "me9.jpg",  alt: "memory/me9.jpg",  caption: "Our First Kiss 💘" },
+      { key: "m4",  src: "me4.jpg",  alt: "memory/me4.jpg",  caption: "Still That Same First Day 😍" },
+      { key: "m5",  src: "me5.jpg",  alt: "memory/me5.jpg",  caption: "My Favorite Hobby 🤭" },
+      { key: "m7",  src: "me7.jpg",  alt: "memory/me7.jpg",  caption: "Fell Asleep On Call 🤍" },
+      { key: "m11", src: "me11.jpg", alt: "memory/me11.jpg", caption: "Tournament Day With Mummy 🤍" },
+      { key: "m10", src: "me10.jpg", alt: "memory/me10.jpg", caption: "My Little Champion 😍" },
+      { key: "m6",  src: "me6.jpg",  alt: "memory/me6.jpg",  caption: "Until We Meet Again 💗" }
+    ];
+
+    const GAME_ITEMS = [
+      { key: "p1", src: "pu1.jpg", caption: "Always effortless 🎀" },
+      { key: "p2", src: "pu2.jpg", caption: "Too pretty for words 😍" },
+      { key: "p3", src: "pu3.jpg", caption: "My favorite smile 💗" },
+      { key: "p4", src: "pu4.jpg", caption: "Cutest moods ever 🤭" },
+      { key: "p5", src: "pu5.jpg", caption: "Stunning as always 💘" },
+      { key: "p6", src: "pu6.jpg", caption: "Pure sunshine 🤍" }
+    ];
+
+    // Custom captions & automatic upright rotation matched to q1.jpg – q10.jpg
+    const EXTRA_ITEMS = [
+      { key: "q1",  src: "q1.jpg",                caption: "That grumpy little pout though 🤭💗" },
+      { key: "q2",  src: "q2.jpg",                caption: "Cheeky wink in cozy PJs 🤭💘" },
+      { key: "q3",  src: "q3.jpg",  rotCCW: true, caption: "White dress angel energy 🤍✨" },
+      { key: "q4",  src: "q4.jpg",  rotCCW: true, caption: "Cutest Pokémon pout ever 🥰🎀" },
+      { key: "q5",  src: "q5.jpg",                caption: "My trophy girl looking adorable 😍🧿" },
+      { key: "q6",  src: "q6.jpg",                caption: "Those curls & that wink?? 💘🤭" },
+      { key: "q7",  src: "q7.jpg",  rotCCW: true, caption: "Softest sleepy smile ever 🥰🤍" },
+      { key: "q8",  src: "q8.jpg",                caption: "Stunning curls, lethal wink 😍💗" },
+      { key: "q9",  src: "q9.jpg",  rotCCW: true, caption: "Sun-kissed hazel eyes 🧿💘" },
+      { key: "q10", src: "q10.jpg",               caption: "My cute little pixel kitty 🎀🤭" }
+    ];
+
+    const ALL_ITEMS = [
+      ...CHILD_ITEMS,
+      ...RECENT_ITEMS,
+      ...STAR_ITEMS,
+      ...GAME_ITEMS,
+      ...EXTRA_ITEMS
+    ];
+
+    // Pre-baked caches: slide (for full-focus slides) & tile (pre-bordered rounded card for 60fps 37-photo mosaic)
+    const bakedSlides = new Map();
+    const bakedTiles = new Map();
+
+    function traceRoundedRect(targetCtx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      targetCtx.beginPath();
+      targetCtx.moveTo(x + rr, y);
+      targetCtx.arcTo(x + w, y, x + w, y + h, rr);
+      targetCtx.arcTo(x + w, y + h, x, y + h, rr);
+      targetCtx.arcTo(x, y + h, x, y, rr);
+      targetCtx.arcTo(x, y, x + w, y, rr);
+      targetCtx.closePath();
+    }
+
+    // Auto-detect black letterbox bars on re3.jpg once during pre-bake
+    function detectVerticalCrop(img) {
+      const fallback = { sy: Math.floor(img.naturalHeight * 0.35), sh: Math.floor(img.naturalHeight * 0.30) };
+      try {
+        const probe = document.createElement("canvas");
+        const pw = 64;
+        const ph = Math.max(64, Math.round((img.naturalHeight / img.naturalWidth) * pw));
+        probe.width = pw;
+        probe.height = ph;
+        const pCtx = probe.getContext("2d", { willReadFrequently: true });
+        pCtx.drawImage(img, 0, 0, pw, ph);
+        const data = pCtx.getImageData(0, 0, pw, ph).data;
+
+        let top = 0;
+        let bottom = ph - 1;
+        for (let y = 0; y < ph; y++) {
+          let sum = 0;
+          for (let x = 8; x < pw - 8; x += 4) {
+            const idx = (y * pw + x) * 4;
+            sum += data[idx] + data[idx + 1] + data[idx + 2];
+          }
+          if (sum / ((pw - 16) / 4) > 26) { top = y; break; }
+        }
+        for (let y = ph - 1; y >= top; y--) {
+          let sum = 0;
+          for (let x = 8; x < pw - 8; x += 4) {
+            const idx = (y * pw + x) * 4;
+            sum += data[idx] + data[idx + 1] + data[idx + 2];
+          }
+          if (sum / ((pw - 16) / 4) > 26) { bottom = y; break; }
+        }
+        if (bottom - top > ph * 0.16) {
+          const scale = img.naturalHeight / ph;
+          return { sy: Math.round(top * scale), sh: Math.round((bottom - top) * scale) };
+        }
+      } catch (_) {}
+      return fallback;
+    }
+
+    // Desktop FHD / HiDPI detector (phones remain 100% untouched for locked 60fps)
+    const IS_DESKTOP_HD = window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+
+    // Pre-bakes a crisp pink-bordered rounded mosaic tile (0 clipping cost at 60fps!)
+    function bakeRoundedTile(slideCanvas) {
+      const tw = IS_DESKTOP_HD ? 248 : 168;
+      const th = IS_DESKTOP_HD ? 292 : 198;
+      const pad = IS_DESKTOP_HD ? 8 : 6;
+      const outerR = IS_DESKTOP_HD ? 30 : 22;
+      const innerR = IS_DESKTOP_HD ? 22 : 16;
+      const tile = document.createElement("canvas");
+      tile.width = tw;
+      tile.height = th;
+      const tCtx = tile.getContext("2d");
+      tCtx.imageSmoothingEnabled = true;
+      tCtx.imageSmoothingQuality = "high";
+
+      const borderGrad = tCtx.createLinearGradient(0, 0, tw, th);
+      borderGrad.addColorStop(0, "#ffe0ec");
+      borderGrad.addColorStop(0.5, "#ff78ae");
+      borderGrad.addColorStop(1, "#ff9ac4");
+
+      traceRoundedRect(tCtx, 0, 0, tw, th, outerR);
+      tCtx.fillStyle = borderGrad;
+      tCtx.fill();
+
+      tCtx.save();
+      traceRoundedRect(tCtx, pad, pad, tw - pad * 2, th - pad * 2, innerR);
+      tCtx.clip();
+
+      tCtx.fillStyle = "#16030d";
+      tCtx.fillRect(pad, pad, tw - pad * 2, th - pad * 2);
+
+      const iw = tw - pad * 2;
+      const ih = th - pad * 2;
+      const bw = slideCanvas.width;
+      const bh = slideCanvas.height;
+      const scale = Math.max(iw / bw, ih / bh);
+      const dw = bw * scale;
+      const dh = bh * scale;
+      const dx = pad + (iw - dw) / 2;
+      const focusY = bw >= bh ? 0.45 : 0.24;
+      const dy = pad + (ih - dh) * focusY;
+      tCtx.drawImage(slideCanvas, dx, dy, dw, dh);
+      tCtx.restore();
+
+      return tile;
+    }
+
+    function bakeImageToOffscreen(item, img) {
+      const MAX_DIM = IS_DESKTOP_HD ? 900 : 520;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+
+      if (item.trimBars) {
+        const crop = detectVerticalCrop(img);
+        sy = crop.sy;
+        sh = crop.sh;
+      }
+
+      const out = document.createElement("canvas");
+      const oCtx = out.getContext("2d");
+      oCtx.imageSmoothingEnabled = true;
+      oCtx.imageSmoothingQuality = "high";
+
+      if (item.rotCCW) {
+        const scale = Math.min(1, MAX_DIM / Math.max(sw, sh));
+        out.width = Math.max(1, Math.round(sh * scale));
+        out.height = Math.max(1, Math.round(sw * scale));
+        oCtx.translate(out.width / 2, out.height / 2);
+        oCtx.rotate(-Math.PI / 2);
+        oCtx.drawImage(img, sx, sy, sw, sh, -out.height / 2, -out.width / 2, out.height, out.width);
+      } else {
+        const scale = Math.min(1, MAX_DIM / Math.max(sw, sh));
+        out.width = Math.max(1, Math.round(sw * scale));
+        out.height = Math.max(1, Math.round(sh * scale));
+        oCtx.drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      }
+
+      bakedSlides.set(item.key, out);
+      return out;
+    }
+
+    // Zero-Lag Single-Stream Idle Baker:
+    // 1) Waits 360ms after page open so the Tap-to-Start entrance is locked at 60fps
+    // 2) Decodes off the main thread (img.decode) one photo at a time
+    // 3) Splits slide baking & mosaic tile baking across separate idle ticks so no frame ever drops!
+    const idleYield = (cb, delayMs = 45) => {
+      setTimeout(() => {
+        if (typeof requestIdleCallback === "function") {
+          requestIdleCallback(() => cb(), { timeout: 140 });
+        } else {
+          requestAnimationFrame(() => cb());
+        }
+      }, delayMs);
+    };
+
+    let loadCursor = 0;
+    function pumpLoader() {
+      if (loadCursor >= ALL_ITEMS.length) return;
+      const item = ALL_ITEMS[loadCursor++];
+      const img = new Image();
+      img.decoding = "async";
+      let triedAlt = false;
+
+      function finishWithImage() {
+        const dec = typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
+        dec.then(() => {
+          const slideCanvas = bakeImageToOffscreen(item, img);
+          // Yield a full breath before baking the rounded mosaic tile
+          idleYield(() => {
+            if (slideCanvas) bakedTiles.set(item.key, bakeRoundedTile(slideCanvas));
+            idleYield(pumpLoader, 36);
+          }, 28);
+        });
+      }
+
+      img.onload = finishWithImage;
+      img.onerror = () => {
+        if (item.alt && !triedAlt) {
+          triedAlt = true;
+          img.src = item.alt;
+        } else {
+          idleYield(pumpLoader, 24);
+        }
+      };
+      img.src = item.src;
+    }
+    setTimeout(pumpLoader, 360);
+
+    // =========================================================================
+    // SINGLE 60FPS CANVAS ENGINE (HEARTS + SPARKLES + 53S FILM + GRAND MOSAIC)
+    // =========================================================================
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    const heartSprite = document.createElement("canvas");
+    const hsDim = IS_DESKTOP_HD ? 192 : 96;
+    heartSprite.width = hsDim;
+    heartSprite.height = hsDim;
+    const hCtx = heartSprite.getContext("2d");
+    hCtx.textAlign = "center";
+    hCtx.textBaseline = "middle";
+    hCtx.font = `${Math.round(hsDim * 0.75)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+    hCtx.fillText("💗", hsDim / 2, hsDim * 0.55);
+
+    const orbSprite = document.createElement("canvas");
+    orbSprite.width = 40;
+    orbSprite.height = 40;
+    const oCtx = orbSprite.getContext("2d");
+    const oGrad = oCtx.createRadialGradient(20, 20, 0, 20, 20, 20);
+    oGrad.addColorStop(0, "rgba(255, 245, 250, 0.95)");
+    oGrad.addColorStop(0.35, "rgba(255, 118, 178, 0.48)");
+    oGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    oCtx.fillStyle = oGrad;
+    oCtx.fillRect(0, 0, 40, 40);
+
+    const auraSprite = document.createElement("canvas");
+    auraSprite.width = 256;
+    auraSprite.height = 256;
+    const aCtx = auraSprite.getContext("2d");
+    const aGrad = aCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    aGrad.addColorStop(0, "rgba(255, 77, 141, 0.36)");
+    aGrad.addColorStop(0.5, "rgba(255, 77, 141, 0.1)");
+    aGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    aCtx.fillStyle = aGrad;
+    aCtx.fillRect(0, 0, 256, 256);
+
+    const HEART_POINTS = [
+      [0.50, 0.27], [0.30, 0.11], [0.09, 0.29], [0.17, 0.54], [0.33, 0.74],
+      [0.50, 0.90], [0.67, 0.74], [0.83, 0.54], [0.91, 0.29], [0.70, 0.11],
+      [0.50, 0.27]
+    ];
+
+    let W = 0, H = 0, dpr = 1;
+    let risingHearts = [];
+    let dust = [];
+    let burstParticles = [];
+    let shockwaves = [];
+
+    function createRisingHeart(initial = false) {
+      const base = Math.max(18, Math.min(44, Math.min(W, H) * 0.052));
+      const size = base * (0.62 + Math.random() * 0.78);
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * (H + size * 2) - size : H + size + Math.random() * 48,
+        vy: (H * 0.00125) + Math.random() * (H * 0.00145),
+        size,
+        alpha: 0.34 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+        phaseSpeed: 0.02 + Math.random() * 0.025,
+        sway: 6 + Math.random() * 14,
+        rot: (Math.random() - 0.5) * 0.36
+      };
+    }
+
+    function makeDust(initial = false) {
+      const base = Math.max(6, Math.min(16, Math.min(W, H) * 0.016));
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * H : H + 20,
+        size: base * (0.6 + Math.random() * 1.1),
+        vy: (H * 0.0003) + Math.random() * (H * 0.0005),
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.018 + Math.random() * 0.02,
+        alpha: 0.16 + Math.random() * 0.32,
+        sway: 6 + Math.random() * 10
+      };
+    }
+
+    function initParticles() {
+      const heartCount = W >= 768 ? 54 : 38;
+      risingHearts = [];
+      for (let i = 0; i < heartCount; i++) risingHearts.push(createRisingHeart(true));
+
+      dust = [];
+      for (let i = 0; i < 20; i++) dust.push(makeDust(true));
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = (window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768 ? Math.max(1.5, Math.min(window.devicePixelRatio || 1, 2)) : Math.min(window.devicePixelRatio || 1, 2));
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      initParticles();
+    }
+
+    function spawnStartExplosion(cx, cy) {
+      shockwaves.push({ x: cx, y: cy, r: 24, maxR: Math.max(W, H) * 0.65, alpha: 0.9 });
+      shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(W, H) * 0.45, alpha: 0.65 });
+      for (let i = 0; i < 46; i++) {
+        const ang = (Math.PI * 2 * i) / 46 + (Math.random() - 0.5) * 0.25;
+        const spd = 2.2 + Math.random() * 6.5;
+        burstParticles.push({
+          isHeart: i % 2 === 0,
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          gravity: 0.045,
+          size: i % 2 === 0 ? (20 + Math.random() * 18) : (10 + Math.random() * 12),
+          life: 1,
+          decay: 0.011 + Math.random() * 0.008
+        });
+      }
+    }
+
+    function drawBitmapInRect(bmp, x, y, w, h, radius, mode = "contain", focusY = 0.5) {
+      ctx.save();
+      traceRoundedRect(ctx, x, y, w, h, radius);
+      ctx.clip();
+
+      ctx.fillStyle = "#16030d";
+      ctx.fillRect(x, y, w, h);
+
+      if (bmp) {
+        const bw = bmp.width;
+        const bh = bmp.height;
+        const scale = mode === "cover"
+          ? Math.max(w / bw, h / bh)
+          : Math.min(w / bw, h / bh);
+        const dw = bw * scale;
+        const dh = bh * scale;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) * focusY;
+        ctx.drawImage(bmp, dx, dy, dw, dh);
+      }
+
+      ctx.restore();
+    }
+
+    // Scene 2: Luxury Pearl-Blush Polaroid Card (child1–child5)
+    function drawPolaroidSlide(item, localT) {
+      const bmp = bakedSlides.get(item.key);
+      let alpha = 1, scale = 1, shiftX = 0, shiftY = 0;
+
+      if (localT < 0.16) {
+        const ease = 1 - Math.pow(1 - localT / 0.16, 3);
+        alpha = ease;
+        scale = 0.89 + 0.11 * ease;
+        shiftY = (1 - ease) * 24;
+      } else if (localT > 0.86) {
+        const ease = Math.pow((localT - 0.86) / 0.14, 2);
+        alpha = 1 - ease;
+        scale = 1 - 0.05 * ease;
+        shiftX = -ease * 38;
+      } else {
+        scale = 1 + ((localT - 0.16) / 0.70) * 0.04;
+      }
+
+      const cardW = Math.min(W * 0.74, H * 0.42, IS_DESKTOP_HD ? 440 : 330);
+      const cardH = cardW * 1.24;
+      const pad = cardW * 0.052;
+      const chin = cardH * 0.11;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(W / 2 + shiftX, H / 2 + shiftY);
+      ctx.rotate(item.tilt);
+      ctx.scale(scale, scale);
+
+      ctx.drawImage(auraSprite, -cardW * 0.85, -cardH * 0.75, cardW * 1.7, cardH * 1.5);
+
+      traceRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 16);
+      ctx.fillStyle = "#fcf0f5";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 224, 236, 0.92)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawBitmapInRect(
+        bmp,
+        -cardW / 2 + pad,
+        -cardH / 2 + pad,
+        cardW - pad * 2,
+        cardH - pad - chin,
+        10,
+        "contain",
+        0.5
+      );
+
+      ctx.restore();
+    }
+
+    // Scene 3, 5 & 6: Adaptive Portrait/Landscape Rose-Gold Editorial Frame (re1–5, pu1–6, q1–10)
+    function drawEditorialSlide(item, localT, styleVariant = "editorial") {
+      const bmp = bakedSlides.get(item.key);
+      let alpha = 1, scale = 1, shiftY = 0;
+
+      if (localT < 0.16) {
+        const ease = 1 - Math.pow(1 - localT / 0.16, 3);
+        alpha = ease;
+        scale = 0.92 + 0.08 * ease;
+        shiftY = (1 - ease) * 14;
+      } else if (localT > 0.86) {
+        const p = (localT - 0.86) / 0.14;
+        alpha = 1 - p * p;
+        scale = 1.04 + 0.03 * p;
+      } else {
+        scale = 1 + ((localT - 0.16) / 0.70) * 0.04;
+      }
+
+      const isLandscape = bmp ? bmp.width >= bmp.height : Boolean(item.rotCCW || item.trimBars);
+      let frameW, frameH;
+      if (isLandscape) {
+        frameW = Math.min(W * 0.88, H * 0.94, IS_DESKTOP_HD ? 760 : 520);
+        frameH = Math.min(frameW * 0.63, H * 0.52);
+      } else {
+        frameH = Math.min(H * 0.54, W * 1.06, IS_DESKTOP_HD ? 560 : 460);
+        frameW = frameH * 0.74;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(W / 2, H / 2 + shiftY);
+      ctx.scale(scale, scale);
+
+      ctx.drawImage(auraSprite, -frameW * 0.85, -frameH * 0.85, frameW * 1.7, frameH * 1.7);
+
+      const borderPad = styleVariant === "velvet" ? 5 : 4;
+      traceRoundedRect(ctx, -frameW / 2 - borderPad, -frameH / 2 - borderPad, frameW + borderPad * 2, frameH + borderPad * 2, 18);
+      ctx.fillStyle = styleVariant === "velvet"
+        ? "rgba(255, 130, 185, 0.45)"
+        : "rgba(255, 214, 232, 0.34)";
+      ctx.fill();
+      ctx.strokeStyle = styleVariant === "velvet"
+        ? "rgba(255, 224, 238, 0.92)"
+        : "rgba(255, 214, 232, 0.78)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawBitmapInRect(bmp, -frameW / 2, -frameH / 2, frameW, frameH, 14, "cover", isLandscape ? 0.45 : 0.24);
+      ctx.restore();
+    }
+
+    // Scene 4: Glowing Heart Constellation Outline + All 11 Star Memories
+    function drawHeartConstellationBg(progress) {
+      const boxW = Math.min(W * 0.88, H * 0.78);
+      const boxH = boxW * 0.9;
+      const ox = (W - boxW) / 2;
+      const oy = (H - boxH) / 2;
+      const segs = HEART_POINTS.length - 1;
+      const lit = progress * segs;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 0; i < segs; i++) {
+        if (i >= lit) break;
+        const t = Math.min(1, lit - i);
+        const x1 = ox + HEART_POINTS[i][0] * boxW;
+        const y1 = oy + HEART_POINTS[i][1] * boxH;
+        const x2 = ox + HEART_POINTS[i + 1][0] * boxW;
+        const y2 = oy + HEART_POINTS[i + 1][1] * boxH;
+        const cx = x1 + (x2 - x1) * t;
+        const cy = y1 + (y2 - y1) * t;
+
+        ctx.strokeStyle = "rgba(255, 77, 141, 0.28)";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255, 230, 242, 0.78)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        ctx.drawImage(orbSprite, x1 - 12, y1 - 12, 24, 24);
+      }
+      ctx.restore();
+    }
+
+    function drawStarMemorySlide(item, localT) {
+      const bmp = bakedSlides.get(item.key);
+      let alpha = 1, scale = 1;
+      if (localT < 0.16) {
+        const ease = 1 - Math.pow(1 - localT / 0.16, 2);
+        alpha = ease;
+        scale = 0.92 + 0.08 * ease;
+      } else if (localT > 0.86) {
+        alpha = Math.max(0, 1 - (localT - 0.86) / 0.14);
+      } else {
+        scale = 1 + ((localT - 0.16) / 0.70) * 0.035;
+      }
+
+      const maxW = Math.min(W * 0.78, IS_DESKTOP_HD ? 540 : 360);
+      const maxH = Math.min(H * 0.46, IS_DESKTOP_HD ? 520 : 380);
+      let w = maxW, h = maxH;
+      if (bmp) {
+        const s = Math.min(maxW / bmp.width, maxH / bmp.height);
+        w = Math.max(150, bmp.width * s);
+        h = Math.max(150, bmp.height * s);
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(scale, scale);
+
+      traceRoundedRect(ctx, -w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 16);
+      ctx.fillStyle = "rgba(38, 8, 23, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 208, 228, 0.62)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawBitmapInRect(bmp, -w / 2, -h / 2, w, h, 12, "contain", 0.5);
+      ctx.restore();
+    }
+
+    // Balanced Row Split so there is NEVER a lonely 1-photo orphan row at the bottom
+    function computeBalancedRows(total, maxCols) {
+      if (total <= maxCols) return [total];
+      const rows = [];
+      let remaining = total;
+      while (remaining > 0) {
+        if (remaining > maxCols && remaining < maxCols * 2) {
+          const rem = remaining - maxCols;
+          if (rem <= 2) {
+            const first = Math.ceil(remaining / 2);
+            const second = remaining - first;
+            rows.push(first, second);
+            break;
+          }
+        }
+        const take = Math.min(maxCols, remaining);
+        rows.push(take);
+        remaining -= take;
+      }
+      return rows;
+    }
+
+    // Scene 7: GRAND COLLECTIVE MOSAIC — ALL 37 PHOTOS TOGETHER (5.8s Hold!)
+    let cachedGrandKeys = null;
+    function getGrandMosaicKeys() {
+      const loaded = [];
+      for (let i = 0; i < ALL_ITEMS.length; i++) {
+        if (bakedTiles.has(ALL_ITEMS[i].key)) loaded.push(ALL_ITEMS[i].key);
+      }
+      return loaded;
+    }
+
+    function drawGrandCollectiveMosaic(sceneT) {
+      if (!cachedGrandKeys || cachedGrandKeys.length === 0) {
+        cachedGrandKeys = getGrandMosaicKeys();
+      }
+      const keys = cachedGrandKeys;
+      const total = keys.length;
+      if (total === 0) return;
+
+      const isLandscape = W > H * 1.08;
+      let maxCols;
+      if (isLandscape) {
+        maxCols = total > 28 ? 8 : (total > 18 ? 7 : 6);
+      } else {
+        maxCols = total > 30 ? 6 : (total > 20 ? 5 : 4);
+      }
+
+      const rowCounts = computeBalancedRows(total, maxCols);
+      const numRows = rowCounts.length;
+      const gap = isLandscape
+        ? Math.max(5, Math.min(9, W * 0.007))
+        : Math.max(4, Math.min(7, W * 0.013));
+
+      const availW = Math.min(W * 0.93, isLandscape ? (IS_DESKTOP_HD ? 1180 : 860) : 460);
+      const topSafe = Math.max(115, H * 0.165);
+      const bottomSafe = Math.max(66, H * 0.105);
+      const availH = Math.max(200, H - topSafe - bottomSafe);
+
+      const tileAspect = 168 / 198;
+      const maxTileW = (availW - gap * (maxCols - 1)) / maxCols;
+      const maxTileH = (availH - gap * (numRows - 1)) / numRows;
+
+      let tileW, tileH;
+      if (maxTileW / tileAspect <= maxTileH) {
+        tileW = maxTileW;
+        tileH = tileW / tileAspect;
+      } else {
+        tileH = maxTileH;
+        tileW = tileH * tileAspect;
+      }
+
+      const gridH = numRows * tileH + (numRows - 1) * gap;
+      const startY = topSafe + (availH - gridH) / 2;
+
+      const settleZoom = sceneT > 0.36 ? (1 + ((sceneT - 0.36) / 0.64) * 0.035) : 1;
+
+      ctx.save();
+      ctx.translate(W / 2, startY + gridH / 2);
+      ctx.scale(settleZoom, settleZoom);
+      ctx.translate(-W / 2, -(startY + gridH / 2));
+
+      const auraS = Math.min(W, H) * 0.96;
+      ctx.globalAlpha = Math.min(0.85, sceneT * 2.5);
+      ctx.drawImage(auraSprite, W / 2 - auraS / 2, startY + gridH / 2 - auraS / 2, auraS, auraS);
+
+      let idx = 0;
+      const staggerSpan = 0.32; // Smooth wave blooms all 37 photos in ~1.85s, then holds clearly for ~4s
+
+      for (let r = 0; r < numRows; r++) {
+        const count = rowCounts[r];
+        const rowW = count * tileW + (count - 1) * gap;
+        const rowX = (W - rowW) / 2;
+        const y = startY + r * (tileH + gap);
+
+        for (let c = 0; c < count; c++) {
+          const key = keys[idx];
+          const appearAt = (idx / Math.max(1, total - 1)) * staggerSpan;
+          idx++;
+
+          if (sceneT < appearAt) continue;
+          const p = Math.min(1, (sceneT - appearAt) / 0.14);
+          const ease = 1 - Math.pow(1 - p, 3);
+
+          const tileBmp = bakedTiles.get(key);
+          if (!tileBmp) continue;
+
+          const x = rowX + c * (tileW + gap);
+          const cx = x + tileW / 2;
+          const cy = y + tileH / 2;
+          const sc = 0.72 + 0.28 * ease;
+          const drawW = tileW * sc;
+          const drawH = tileH * sc;
+
+          ctx.globalAlpha = ease;
+          ctx.drawImage(
+            tileBmp,
+            cx - drawW / 2,
+            cy - drawH / 2 + (1 - ease) * 12,
+            drawW,
+            drawH
+          );
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 53-SECOND TIMELINE CONTROLLER
+    // =========================================================================
+    const startStage = document.getElementById("startStage");
+    const tapStartBtn = document.getElementById("tapStartBtn");
+    const reelHud = document.getElementById("reelHud");
+    const progressFill = document.getElementById("progressFill");
+    const hudTime = document.getElementById("hudTime");
+    const hudChapter = document.getElementById("hudChapter");
+    const reelTextTop = document.getElementById("reelTextTop");
+    const reelHeading = document.getElementById("reelHeading");
+    const reelTextBottom = document.getElementById("reelTextBottom");
+    const reelCaption = document.getElementById("reelCaption");
+    const theEndScreen = document.getElementById("theEndScreen");
+    const endReplayBtn = document.getElementById("endReplayBtn");
+
+    let mode = "waiting"; // "waiting" | "playing" | "ended"
+    let reelStart = 0;
+    let lastHeading = "";
+    let lastCaption = "";
+    let lastChapter = "";
+    let lastSecStr = "";
+
+    function setOverlayText(chapter, heading, caption) {
+      if (chapter !== lastChapter) {
+        lastChapter = chapter;
+        hudChapter.textContent = chapter;
+      }
+      if (heading !== lastHeading) {
+        lastHeading = heading;
+        reelHeading.textContent = heading;
+        reelTextTop.classList.toggle("show", Boolean(heading));
+      }
+      if (caption !== lastCaption) {
+        lastCaption = caption;
+        reelCaption.textContent = caption;
+        reelTextBottom.classList.toggle("show", Boolean(caption));
+      }
+    }
+
+    function beginRecap(fromReplay = false) {
+      if (!fromReplay) {
+        const rect = tapStartBtn.getBoundingClientRect();
+        spawnStartExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        playSongFrom115();
+        startStage.classList.add("exiting");
+        setTimeout(() => { startStage.style.display = "none"; }, 560);
+      } else {
+        theEndScreen.classList.remove("visible");
+        theEndScreen.setAttribute("aria-hidden", "true");
+        if (bgAudio.paused) playSongFrom115();
+      }
+
+      cachedGrandKeys = null;
+      lastHeading = "";
+      lastCaption = "";
+      lastChapter = "";
+      lastSecStr = "";
+      mode = "playing";
+      reelStart = performance.now();
+      reelHud.classList.add("visible");
+      if (!rafId) {
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    }
+
+    tapStartBtn.addEventListener("click", () => {
+      if (mode !== "waiting") return;
+      beginRecap(false);
+    });
+
+    endReplayBtn.addEventListener("click", () => {
+      beginRecap(true);
+    });
+
+    // Master Locked-60fps Render Loop
+    let lastFrame = performance.now();
+    let rafId = null;
+    let hiddenAt = 0;
+
+    function render(now) {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+      const dt = Math.min((now - lastFrame) / 16.667, 2);
+      lastFrame = now;
+
+      if (mode === "ended" && now - reelStart > REEL_DURATION_MS + 1400) {
+        rafId = null;
+        return;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Ambient Stardust Orbs
+      for (let i = 0; i < dust.length; i++) {
+        const p = dust[i];
+        p.y -= p.vy * dt;
+        p.phase += p.speed * dt;
+        const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+        const pulse = 0.45 + 0.55 * Math.sin(p.phase);
+        ctx.globalAlpha = p.alpha * pulse;
+        ctx.drawImage(orbSprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        if (p.y < -p.size) dust[i] = makeDust(false);
+      }
+
+      // 2. High-Rate Flowing Bottom-to-Top 💗 Hearts
+      for (let i = 0; i < risingHearts.length; i++) {
+        const h = risingHearts[i];
+        h.y -= h.vy * dt;
+        h.phase += h.phaseSpeed * dt;
+        const x = h.x + Math.sin(h.phase) * h.sway;
+
+        let edgeFade = 1;
+        if (h.y > H - 40) edgeFade = Math.max(0, (H + h.size - h.y) / (h.size + 40));
+        else if (h.y < 90) edgeFade = Math.max(0, (h.y + h.size) / (h.size + 90));
+
+        ctx.save();
+        ctx.globalAlpha = h.alpha * edgeFade;
+        ctx.translate(x, h.y);
+        ctx.rotate(h.rot);
+        ctx.drawImage(heartSprite, -h.size / 2, -h.size / 2, h.size, h.size);
+        ctx.restore();
+
+        if (h.y < -h.size) risingHearts[i] = createRisingHeart(false);
+      }
+
+      // 3. 53-Second Photo Recap Timeline
+      if (mode === "playing") {
+        const elapsed = now - reelStart;
+        const clamped = Math.min(REEL_DURATION_MS, elapsed);
+        progressFill.style.width = `${((clamped / REEL_DURATION_MS) * 100).toFixed(2)}%`;
+
+        const sec = Math.floor(clamped / 1000);
+        const secStr = `00:${String(sec).padStart(2, "0")} / 00:53`;
+        if (secStr !== lastSecStr) {
+          lastSecStr = secStr;
+          hudTime.textContent = secStr;
+        }
+
+        if (elapsed < 1800) {
+          // 0.0s – 1.8s: Opening Crest (1.8s)
+          const p = elapsed / 1800;
+          const pulse = 1 + 0.08 * Math.sin(p * Math.PI * 3);
+          const fade = p < 0.2 ? (p / 0.2) : (p > 0.8 ? (1 - (p - 0.8) / 0.2) : 1);
+          setOverlayText("OPENING", "Every Little Moment", "From the very beginning to right now... ✨");
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, fade);
+          const auraS = Math.min(W, H) * 0.62 * pulse;
+          ctx.drawImage(auraSprite, W / 2 - auraS / 2, H / 2 - auraS / 2, auraS, auraS);
+          const hs = Math.min(W, H) * 0.16 * pulse;
+          ctx.drawImage(heartSprite, W / 2 - hs / 2, H / 2 - hs / 2, hs, hs);
+          ctx.restore();
+        } else if (elapsed < 8300) {
+          // 1.8s – 8.3s: Chapter I — Childhood Polaroids (6.5s = 1.30s/photo)
+          const local = elapsed - 1800;
+          const slice = 6500 / CHILD_ITEMS.length;
+          const idx = Math.min(CHILD_ITEMS.length - 1, Math.floor(local / slice));
+          const item = CHILD_ITEMS[idx];
+          setOverlayText("MINI-VAANI", "My cutu mini-Vaani 🎀", item.caption);
+          drawPolaroidSlide(item, (local - idx * slice) / slice);
+        } else if (elapsed < 14800) {
+          // 8.3s – 14.8s: Chapter II — Recent Editorial (6.5s = 1.30s/photo)
+          const local = elapsed - 8300;
+          const slice = 6500 / RECENT_ITEMS.length;
+          const idx = Math.min(RECENT_ITEMS.length - 1, Math.floor(local / slice));
+          const item = RECENT_ITEMS[idx];
+          setOverlayText("TODAY", "The Girl Today 💗", item.caption);
+          drawEditorialSlide(item, (local - idx * slice) / slice, "editorial");
+        } else if (elapsed < 27300) {
+          // 14.8s – 27.3s: Chapter III — 11-Star Heart Constellation (12.5s = 1.14s/photo)
+          const local = elapsed - 14800;
+          const dur = 12500;
+          const slice = dur / STAR_ITEMS.length;
+          const idx = Math.min(STAR_ITEMS.length - 1, Math.floor(local / slice));
+          const item = STAR_ITEMS[idx];
+          setOverlayText("OUR 11 STARS", "Our Constellation ✨", item.caption);
+          drawHeartConstellationBg(Math.min(1, (local / dur) * 1.04));
+          drawStarMemorySlide(item, (local - idx * slice) / slice);
+        } else if (elapsed < 34700) {
+          // 27.3s – 34.7s: Velvet Match Photos Individually (7.4s = 1.23s/photo)
+          const local = elapsed - 27300;
+          const slice = 7400 / GAME_ITEMS.length;
+          const idx = Math.min(GAME_ITEMS.length - 1, Math.floor(local / slice));
+          const item = GAME_ITEMS[idx];
+          setOverlayText("VELVET MATCH", "My Favorite Frames 🎀", item.caption);
+          drawEditorialSlide(item, (local - idx * slice) / slice, "velvet");
+        } else if (elapsed < 46500) {
+          // 34.7s – 46.5s: Bonus Memories q1–q10 (11.8s = 1.18s/photo)
+          const loadedExtras = EXTRA_ITEMS.filter((it) => bakedSlides.has(it.key));
+          const list = loadedExtras.length > 0 ? loadedExtras : EXTRA_ITEMS;
+          const local = elapsed - 34700;
+          const slice = 11800 / list.length;
+          const idx = Math.min(list.length - 1, Math.floor(local / slice));
+          const item = list[idx];
+          setOverlayText("MORE MEMORIES", "Always My Favorite 💗", item.caption);
+          drawEditorialSlide(item, (local - idx * slice) / slice, "editorial");
+        } else if (elapsed < 52300) {
+          // 46.5s – 52.3s: GRAND COLLECTIVE MOSAIC — ALL 37 PHOTOS TOGETHER (5.8s = +2s longer!)
+          const local = elapsed - 46500;
+          const sceneT = local / 5800;
+          setOverlayText("EVERY PIECE", "Forever My Favorite Story 💗", "For you, Vaani 🤍🧿");
+          drawGrandCollectiveMosaic(sceneT);
+        } else {
+          // 52.3s – 53.0s: Fade cleanly into Complete Pitch-Black "The End" Screen
+          mode = "ended";
+          setOverlayText("", "", "");
+          reelHud.classList.remove("visible");
+          theEndScreen.classList.add("visible");
+          theEndScreen.setAttribute("aria-hidden", "false");
+        }
+      }
+
+      // 4. Tap-to-Start Shockwaves & Particle Explosion
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * Math.min(1, 0.09 * dt);
+        sw.alpha -= 0.022 * dt;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = "rgba(255, 165, 208, 0.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vy += b.gravity * dt;
+        b.vx *= Math.pow(0.975, dt);
+        b.life -= b.decay * dt;
+        if (b.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(1, b.life * 1.25);
+        const spr = b.isHeart ? heartSprite : orbSprite;
+        ctx.drawImage(spr, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        hiddenAt = performance.now();
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      } else {
+        if (hiddenAt && mode === "playing") {
+          reelStart += (performance.now() - hiddenAt);
+        }
+        hiddenAt = 0;
+        if (!rafId && mode !== "ended") {
+          lastFrame = performance.now();
+          rafId = requestAnimationFrame(render);
+        }
+      }
+    });
+
+    resize();
+    window.addEventListener("resize", resize);
+    rafId = requestAnimationFrame(render);
+  </script>
+</body>
+</html>
