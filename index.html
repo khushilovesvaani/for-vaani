@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>402: PAYMENT_REQUIRED</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text-primary: #09090b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0a0b;
+        --surface: #111113;
+        --surface-subtle: #18181b;
+        --border: #27272a;
+        --border-strong: #3f3f46;
+        --text-primary: #fafafa;
+        --text-secondary: #a1a1aa;
+        --text-muted: #71717a;
+        --danger: #f87171;
+        --danger-bg: rgba(220, 38, 38, 0.12);
+        --danger-border: rgba(248, 113, 113, 0.28);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      line-height: 1.5;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .status-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .http-code {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: 20px 24px 22px;
+    }
+
+    .lead {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .notice-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .notice-box strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      display: table;
+    }
+
+    .meta-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .meta-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 8px 12px;
+      width: 34%;
+      white-space: nowrap;
+      vertical-align: top;
+    }
+
+    .meta-table td {
+      padding: 8px 12px;
+      color: var(--text-primary);
+      word-break: break-all;
+      vertical-align: top;
+    }
+
+    .actions-row {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 6px;
+    }
+
+    .btn-ghost:hover {
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 1.8px solid var(--border-strong);
+      border-top-color: var(--text-primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .retry-feedback {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--danger);
+      min-height: 17px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .retry-feedback.visible {
+      display: block;
+    }
+
+    .tech-drawer {
+      margin-top: 14px;
+      display: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tech-drawer.open {
+      display: block;
+    }
+
+    .card-footer {
+      padding: 13px 24px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-footer span.mono {
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .below-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .card-header { padding: 18px 16px 14px; }
+      .card-body { padding: 16px; }
+      .card-footer { padding: 12px 16px; }
+      .http-code { font-size: 22px; }
+      h1 { font-size: 18px; }
+      .meta-table th { width: 38%; padding: 7px 10px; }
+      .meta-table td { padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <section class="card" aria-labelledby="errHeading">
+      <div class="card-header">
+        <div class="status-group">
+          <div class="badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>DEPLOYMENT_SUSPENDED</span>
+          </div>
+          <h1 id="errHeading">This deployment is temporarily paused</h1>
+        </div>
+        <div class="http-code" aria-label="HTTP status 402">402</div>
+      </div>
+
+      <div class="card-body">
+        <p class="lead">
+          Access to this production deployment has been restricted due to an unsettled billing and release settlement hold.
+        </p>
+
+        <div class="notice-box">
+          <strong>Action required:</strong> Static routes, stylesheets, and hosted media assets are currently locked in read-only suspension. If you are the site owner or client, please complete the pending invoice settlement with your developer to restore immediate access.
+        </div>
+
+        <table class="meta-table" aria-label="Deployment diagnostic summary">
+          <tbody>
+            <tr>
+              <th scope="row">Error Code</th>
+              <td>ERR_BILLING_HOLD_402</td>
+            </tr>
+            <tr>
+              <th scope="row">Endpoint</th>
+              <td id="metaHost">—</td>
+            </tr>
+            <tr>
+              <th scope="row">HTTP Status</th>
+              <td>402 Payment Required</td>
+            </tr>
+            <tr>
+              <th scope="row">Edge Region</th>
+              <td>bom1 (Mumbai, IN)</td>
+            </tr>
+            <tr>
+              <th scope="row">Request ID</th>
+              <td id="metaRay">—</td>
+            </tr>
+            <tr>
+              <th scope="row">Timestamp</th>
+              <td id="metaTime">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="actions-row">
+          <div class="btn-row">
+            <button type="button" class="btn" id="retryBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="retryLabel">Check deployment status</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="toggleTechBtn" aria-expanded="false">
+              Show diagnostic headers ▾
+            </button>
+          </div>
+        </div>
+
+        <div class="retry-feedback" id="retryFeedback" role="status" aria-live="polite"></div>
+        <pre class="tech-drawer" id="techDrawer"></pre>
+      </div>
+
+      <footer class="card-footer">
+        <span>Automated Billing &amp; Deployment Gate</span>
+        <span class="mono" id="footerRef">HOLD-402</span>
+      </footer>
+    </section>
+
+    <p class="below-note">
+      Unsettled deployments remain archived for a limited retention period before automated cleanup.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const metaHost = document.getElementById("metaHost");
+      const metaRay = document.getElementById("metaRay");
+      const metaTime = document.getElementById("metaTime");
+      const footerRef = document.getElementById("footerRef");
+      const techDrawer = document.getElementById("techDrawer");
+      const toggleTechBtn = document.getElementById("toggleTechBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const retryLabel = document.getElementById("retryLabel");
+      const retryFeedback = document.getElementById("retryFeedback");
+
+      function randHex(len) {
+        const chars = "0123456789abcdef";
+        let out = "";
+        for (let i = 0; i < len; i++) {
+          out += chars[Math.floor(Math.random() * 16)];
+        }
+        return out;
+      }
+
+      function getEndpoint() {
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          const cleanPath = location.pathname.replace(/\/index\.html$/i, "/");
+          return location.hostname + (cleanPath === "/" ? "" : cleanPath);
+        }
+        return "production-edge.pages.internal";
+      }
+
+      function formatTimestamps(d) {
+        const utc = d.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+        let ist = "";
+        try {
+          ist = new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+          }).format(d) + " IST";
+        } catch (_) {
+          ist = utc;
+        }
+        return { utc, ist };
+      }
+
+      function refreshDiagnostics() {
+        const now = new Date();
+        const ts = formatTimestamps(now);
+        const rayId = "bom1::" + randHex(8) + "-" + Math.floor(now.getTime() / 1000) + "-" + randHex(6);
+        const refCode = "INV-" + randHex(6).toUpperCase();
+        const endpoint = getEndpoint();
+
+        metaHost.textContent = endpoint;
+        metaRay.textContent = rayId;
+        metaTime.textContent = ts.ist;
+        footerRef.textContent = "REF " + refCode;
+
+        techDrawer.textContent =
+          "HTTP/2 402 Payment Required\n" +
+          "host: " + endpoint + "\n" +
+          "date: " + now.toUTCString() + "\n" +
+          "x-deployment-status: SUSPENDED_BILLING_HOLD\n" +
+          "x-error-code: ERR_BILLING_HOLD_402\n" +
+          "x-asset-routing: locked (read-only)\n" +
+          "x-edge-region: bom1-prod-04\n" +
+          "x-request-id: " + rayId + "\n" +
+          "cache-control: no-store, no-cache, must-revalidate";
+      }
+
+      refreshDiagnostics();
+
+      toggleTechBtn.addEventListener("click", function () {
+        const open = techDrawer.classList.toggle("open");
+        toggleTechBtn.setAttribute("aria-expanded", String(open));
+        toggleTechBtn.textContent = open ? "Hide diagnostic headers ▴" : "Show diagnostic headers ▾";
+      });
+
+      let checking = false;
+      retryBtn.addEventListener("click", function () {
+        if (checking) return;
+        checking = true;
+        retryBtn.disabled = true;
+        retryBtn.classList.add("loading");
+        retryLabel.textContent = "Verifying hold status…";
+        retryFeedback.classList.remove("visible");
+
+        setTimeout(function () {
+          refreshDiagnostics();
+          checking = false;
+          retryBtn.disabled = false;
+          retryBtn.classList.remove("loading");
+          retryLabel.textContent = "Check deployment status";
+          retryFeedback.textContent = "Status unchanged: HTTP 402 — billing hold still active.";
+          retryFeedback.classList.add("visible");
+        }, 950);
+      });
+
+      // Quietly deter casual right-click or view-source inspection
+      document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      document.addEventListener("keydown", function (e) {
+        const k = (e.key || "").toLowerCase();
+        if (
+          e.key === "F12" ||
+          (e.ctrlKey && k === "u") ||
+          (e.ctrlKey && e.shiftKey && (k === "i" || k === "j" || k === "c"))
+        ) {
+          e.preventDefault();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
