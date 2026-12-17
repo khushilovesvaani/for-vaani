@@ -269,11 +269,14 @@
 
     // =========================================================================
     // TELEGRAM VISITOR NOTIFIER (@angrybird5802bot -> Chat ID 7086455840)
-    // Silent, zero-lag background alert whenever someone opens vanat
+    // Tracks Public IP, Browser Visit Counter (localStorage), and Same-IP
+    // Repeat Counter across Incognito / Cleared Cache (abacus.jasoncameron.dev)
     // =========================================================================
     const NotifyOwner = (function initTelegramNotifier() {
       const BOT_TOKEN = "8968999703:AAFmzwpckbvQX0YlQenkJh-MEuqiCtZhu24";
       const CHAT_ID = "7086455840";
+      const SITE_NAME = "vanat";
+      const IP_COUNTER_NS = "vanat-ip-track-708645";
 
       function getDeviceSummary() {
         const ua = navigator.userAgent || "";
@@ -306,6 +309,85 @@
         }
       }
 
+      // Persistent browser visit counter + unique device ID (resets only on Incognito / cleared cache)
+      function getBrowserVisitInfo() {
+        try {
+          let vid = localStorage.getItem("vanat_visitor_id");
+          let count = parseInt(localStorage.getItem("vanat_visit_count") || "0", 10);
+          const isFreshStorage = !vid || !isFinite(count) || count <= 0;
+          if (!vid) {
+            vid = Math.random().toString(36).slice(2, 8);
+            localStorage.setItem("vanat_visitor_id", vid);
+          }
+          count = (isFinite(count) && count > 0 ? count : 0) + 1;
+          localStorage.setItem("vanat_visit_count", String(count));
+          return { count, vid, isFreshStorage, label: `Visit #${count} · ID: ${vid}` };
+        } catch (_) {
+          return { count: 1, vid: "blocked", isFreshStorage: true, label: "Storage blocked (Incognito)" };
+        }
+      }
+
+      // Deterministic 64-bit-style dual FNV-1a hash so the IP itself is never exposed as a public counter key
+      function hashIpToKey(ip) {
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9e3779b9;
+        for (let i = 0; i < ip.length; i++) {
+          const ch = ip.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 ^= ch + i;
+          h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        return `ip_${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+      }
+
+      async function fetchWithTimeout(url, ms) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+        try {
+          const res = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+          if (timer) clearTimeout(timer);
+          return res;
+        } catch (err) {
+          if (timer) clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      async function getPublicIP() {
+        const endpoints = [
+          "https://api.ipify.org?format=json",
+          "https://api64.ipify.org?format=json"
+        ];
+        for (let i = 0; i < endpoints.length; i++) {
+          try {
+            const res = await fetchWithTimeout(endpoints[i], 2500);
+            if (res && res.ok) {
+              const data = await res.json();
+              if (data && data.ip) return String(data.ip).trim();
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      // Server-side IP hit counter so repeat visits from the SAME IP are detected even in Incognito or after cache clear!
+      async function incrementIpVisitCount(ip) {
+        if (!ip) return null;
+        try {
+          const key = hashIpToKey(ip);
+          const url = `https://abacus.jasoncameron.dev/hit/${encodeURIComponent(IP_COUNTER_NS)}/${encodeURIComponent(key)}`;
+          const res = await fetchWithTimeout(url, 2800);
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && typeof data.value === "number" && isFinite(data.value)) {
+              return data.value;
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
       function send(text) {
         try {
           const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${encodeURIComponent(CHAT_ID)}&text=${encodeURIComponent(text)}`;
@@ -313,16 +395,44 @@
         } catch (_) {}
       }
 
-      function notifyVisit() {
+      async function notifyVisit() {
         try {
           const last = parseInt(sessionStorage.getItem("vanat_last_visit_ping") || "0", 10);
           if (Date.now() - last < 15000) return;
           sessionStorage.setItem("vanat_last_visit_ping", String(Date.now()));
         } catch (_) {}
 
+        const browserInfo = getBrowserVisitInfo();
+        const ip = await getPublicIP();
+        const ipVisits = await incrementIpVisitCount(ip);
+        const nowIST = getTimeIST();
+        const device = getDeviceSummary();
         const ref = document.referrer ? `\nFrom: ${document.referrer}` : "";
-        const msg = `👀 Someone opened vanat!\n📱 ${getDeviceSummary()}\n🕒 ${getTimeIST()} IST${ref}`;
-        send(msg);
+
+        const ipText = ip
+          ? (ipVisits !== null ? `${ip} (IP Visit #${ipVisits})` : ip)
+          : "Unavailable (blocked/offline)";
+
+        const msg1 =
+          `👀 Someone opened ${SITE_NAME}!\n` +
+          `🔁 Browser: ${browserInfo.label}\n` +
+          `🌐 IP: ${ipText}\n` +
+          `📱 ${device}\n` +
+          `🕒 ${nowIST} IST${ref}`;
+        send(msg1);
+
+        // Drop a dedicated second alert whenever the same IP has opened the site 2+ times
+        // (works even across Incognito windows, cleared cache, or different browsers on same IP!)
+        if (ip && ipVisits !== null && ipVisits >= 2) {
+          const incognitoNote = browserInfo.count <= 1
+            ? `\n🕵️ Incognito / Cache cleared (or another browser on same IP)`
+            : `\n🔁 Browser: ${browserInfo.label}`;
+          const msg2 =
+            `⚠️ Same IP detected · Visit #${ipVisits} (${SITE_NAME})\n` +
+            `🌐 IP: ${ip}${incognitoNote}\n` +
+            `🕒 ${nowIST} IST`;
+          setTimeout(() => send(msg2), 450);
+        }
       }
 
       notifyVisit();
